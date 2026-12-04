@@ -6,12 +6,18 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "node scripts/dev.js",
+    "test": "node --test",
+    "db:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-db.ps1 setup",
+    "db:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-db.ps1 start",
+    "db:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-db.ps1 stop"
   },
   "dependencies": {
+    "@clerk/express": "^2.1.100",
+    "cloudinary": "^2.11.0",
+    "dotenv": "^16.4.5",
     "express": "^4.19.0",
-    "pg": "^8.11.0",
-    "dotenv": "^16.4.5"
+    "pg": "^8.11.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.0"

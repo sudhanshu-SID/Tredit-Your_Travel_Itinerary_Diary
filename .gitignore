@@ -24,3 +24,11 @@ dist-ssr
 *.sw?
 
 
+
+# Local service credentials
+.env
+.env.*
+!.env.example
+
+# Local PostgreSQL development cluster
+backend/.local/

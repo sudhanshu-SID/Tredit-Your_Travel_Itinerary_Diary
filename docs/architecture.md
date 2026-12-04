@@ -4,11 +4,11 @@
 - **Frontend Framework:** React (Vite setup)
 - **Routing:** React Router v7
 - **Styling:** Tailwind CSS (customized with a robust design system)
-- **State Management:** Zustand (`src/store/useStore.js`, currently mocked)
+- **State Management:** Zustand (`src/store/useStore.js`, API-backed session state)
 - **Animations:** GSAP (GreenSock) for high-end micro-interactions
 - **Icons:** `lucide-react`
 - **Mapping:** Leaflet (`react-leaflet`)
-- **Backend / Database (Upcoming Phase 3):** Express.js + PostgreSQL for persistent relational storage
+- **Backend / Database:** Express.js + PostgreSQL for persistent relational storage. Clerk verifies sessions and Cloudinary stores authenticated photos.
 
 ## 2. Folder and File Structure
 
@@ -61,6 +61,6 @@ Tredit/
 - **Explore Flow:** Search & filter destinations -> view immersive overviews and Insider Pins.
 
 ## 4. Edge Cases & Considerations
-- **Offline Mode:** Map tiles and active tracking should gracefully handle intermittent connectivity.
+- **Connectivity:** The trip editor keeps unsaved input after a request failure. GPS pauses when uploading a point fails. Saving to the server and loading new map tiles require connectivity.
 - **Privacy:** GPS tracking must always require explicit consent ("Start Tracking My Day"). Fallback to manual location entry.
 - **Performance:** Extensive GSAP animations and Leaflet maps require optimization on low-end devices.
