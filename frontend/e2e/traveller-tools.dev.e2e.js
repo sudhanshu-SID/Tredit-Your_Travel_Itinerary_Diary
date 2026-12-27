@@ -1,0 +1,62 @@
+import {test,expect} from '@playwright/test'
+
+test('home, menu, catalogue and quick diary drafts',async({page,context},testInfo)=>{
+  test.setTimeout(50000)
+  page.setDefaultTimeout(8000)
+  const id='journey-traveller'
+  const trip={id:'my-trip',title:'My holiday',status:'active',visibility:'private',createdByUserId:id,author:'Traveller',currentDay:1,revision:'1',destination:'Goa',routeSamples:[],route:[],days:[],pins:[],plannedStops:[]}
+  const url='/e2e/moderation.fixture.html?view=journey&account='+id+'&path='
+  const catalog=[{name:'Kyoto',slug:'kyoto',country:'Japan',region:'Kyoto'},{name:'Panaji',slug:'panaji',country:'India',region:'Goa'}]
+  await page.route(u=>u.origin!=='http://127.0.0.1:4178',r=>r.abort())
+  await page.route('**/api/**',r=>{
+    const path=new URL(r.request().url()).pathname
+    if(path==='/api/profile')return r.fulfill({status:204})
+    if(path==='/api/session')return r.fulfill({json:{viewerId:id,trips:[trip],onboardingComplete:true}})
+    if(path==='/api/catalog/kyoto')return r.fulfill({json:catalog[0]})
+    if(path==='/api/catalog')return r.fulfill({json:catalog})
+    if(path==='/api/me/profile')return r.fulfill({json:{name:'Rina',handle:'rina',bio:'Walking India',followers:[],following:[],interests:[]}})
+    return r.fulfill({json:[]})
+  })
+  await page.setViewportSize({width:1440,height:960})
+  await page.goto(url+'/')
+  await expect(page.getByRole('heading',{name:/Make a trip/})).toBeVisible()
+  await page.evaluate(()=>document.fonts.ready)
+  await page.screenshot({path:testInfo.outputPath('desktop.jpg')})
+  await page.setViewportSize({width:390,height:844})
+  await page.screenshot({path:testInfo.outputPath('mobile.jpg')})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByLabel('Menu',{exact:true}).click()
+  await page.getByRole('switch',{name:'Dark appearance'}).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await page.getByRole('link',{name:'Open my profile'}).click()
+  await expect(page.getByText('@rina',{exact:true})).toBeVisible()
+  await page.getByRole('link',{name:'Explore',exact:true}).click()
+  await page.getByRole('button',{name:'Destinations',exact:true}).click()
+  await page.getByRole('combobox',{name:'Country'}).selectOption('Japan')
+  await page.getByRole('combobox',{name:'State or region'}).selectOption('Kyoto')
+  await page.getByRole('combobox',{name:'City, town or place'}).selectOption('kyoto')
+  await expect(page).toHaveURL(/destination\/kyoto/)
+  await expect(page.getByRole('heading',{name:'Kyoto',exact:true})).toBeVisible()
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({latitude:15.12,longitude:73.78,accuracy:7})
+  await page.goto(url+'/trip')
+  const note=page.getByLabel('Quick note (optional)')
+  for (const n of [1,2]){
+    if(n===2)await note.fill('Return here at sunset')
+    await page.getByRole('button',{name:'Pin my location'}).click()
+    await expect(page.getByText('Pin drafts ('+n+')')).toBeVisible()
+  }
+  await page.goto(url+'/trip')
+  await expect(page.getByText('Pin drafts (2)')).toBeVisible()
+  await expect(page.getByText('Return here at sunset')).toBeVisible()
+  await expect(note).toHaveValue('')
+  await page.getByRole('region',{name:'Diary pin drafts'}).screenshot({path:testInfo.outputPath('drafts.png')})
+  await page.getByRole('button',{name:'Finish pin'}).first().click()
+  await expect(page.getByText(/Location attached/)).toBeVisible()
+  await expect(page.getByLabel('Notes',{exact:true})).toHaveValue('Return here at sunset')
+  await page.getByLabel('Pin title').fill('Sunrise')
+  await context.setOffline(true)
+  await page.getByRole('button',{name:'ADD TO TIMELINE'}).click()
+  await expect(page.getByText('Pin drafts (1)')).toBeVisible()
+  await expect(page.getByText('Sunrise',{exact:true}).first()).toBeVisible()
+})

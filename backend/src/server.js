@@ -1,35 +1,105 @@
 import 'dotenv/config'
 import express from 'express'
-import { clerkMiddleware, getAuth } from '@clerk/express'
+import { clerkMiddleware, getAuth, clerkClient } from '@clerk/express'
+import { verifyWebhook } from '@clerk/express/webhooks'
+import { reverificationErrorResponse } from '@clerk/shared/authorization-errors'
+import { requireActiveAccount, processAccountDeletions, requestAccountDeletion } from './db/accounts.js'
+import { db } from './db/index.js'
 import { migrate } from './db/index.js'
+import { catalogRoutes } from './routes/catalog.js'
 import { diaryRoutes } from './routes/diaries.js'
+import { syncRoutes } from './routes/sync.js'
+import { processPhotoCleanup } from './db/photo-cleanup.js'
+import { pruneRecognitionActivity } from './db/recognition.js'
+
+const appOrigin = process.env.APP_ORIGIN || 'http://localhost:5173'
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.CLERK_PUBLISHABLE_KEY?.startsWith('pk_live_') ||
+      !process.env.CLERK_SECRET_KEY?.startsWith('sk_live_')) {
+    throw new Error('Production requires live Clerk keys.')
+  }
+  if (!appOrigin.startsWith('https://') || new URL(appOrigin).origin !== appOrigin) {
+    throw new Error('Set APP_ORIGIN to the exact HTTPS origin of the deployed site.')
+  }
+}
 
 const app = express()
 app.disable('x-powered-by')
+app.use((req,res,next)=>{
+  res.set('X-Content-Type-Options', 'nosniff')
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  const deadline=setTimeout(()=>res.destroy(),100000)
+  res.once('finish',()=>clearTimeout(deadline))
+  res.once('close',()=>clearTimeout(deadline))
+  next()
+})
+// Handle external identity deletion only when the provider's signed webhook is configured.
+app.post('/api/webhooks/clerk',express.raw({type:'application/json',limit:'1mb'}),async(req,res,next)=>{
+  if(!process.env.CLERK_WEBHOOK_SIGNING_SECRET)return res.sendStatus(404)
+  let event
+  try{event=await verifyWebhook(req)}catch{return res.sendStatus(400)}
+  try{
+    if(event.type==='user.deleted' && event.data.id)await requestAccountDeletion(event.data.id,'DELETE MY ACCOUNT',true)
+    res.sendStatus(204)
+  }catch(error){next(error)}
+})
+app.use('/api',catalogRoutes)
 app.get('/api/health', (_req, res) => res.json({ service: 'tredit', status: 'success' }))
 app.use(
   '/api',
-  clerkMiddleware({ authorizedParties: [process.env.APP_ORIGIN || 'http://localhost:5173'] }),
+  clerkMiddleware({ authorizedParties: [appOrigin] }),
 )
+let largeBodies=0
 app.use(
   '/api',
-  (req, res, next) => {
+  async (req, res, next) => {
+    try {
     res.set('Cache-Control', 'private, no-store')
-    req.userId = getAuth(req).userId
+    const auth = getAuth(req)
+    req.userId = auth.userId
     if (!req.userId) return res.status(401).json({ error: 'Sign in to open your diary.' })
+    const requestedAccount = req.get('X-Tredit-Account')
+    if (requestedAccount && requestedAccount !== req.userId)
+      return res.status(403).json({ error: 'The active account changed. Sign in again to open your saved changes.' })
     if (
       req.method !== 'GET' &&
       req.headers.origin &&
-      req.headers.origin !== (process.env.APP_ORIGIN || 'http://localhost:5173')
+      req.headers.origin !== appOrigin
     )
       return res.sendStatus(403)
+    await requireActiveAccount(db,req.userId)
+    if (req.method==='DELETE' && req.path==='/me/account') {
+      if (!auth.has({reverification:'strict'})) {
+        const response=reverificationErrorResponse('strict')
+        return res.status(response.status).json(await response.json())
+      }
+      const session=await clerkClient.sessions.getSession(auth.sessionId)
+      if(session.status!=='active')return res.sendStatus(401)
+    }
+    next()
+    } catch(error) { next(error) }
+  },
+  (req,res,next)=>{
+    if(!['POST','PUT','PATCH'].includes(req.method)||(Number(req.get('Content-Length')||0)<1_000_000&&!req.get('Transfer-Encoding')))return next()
+    if(largeBodies>=4){res.set('Retry-After','10');return res.status(503).json({error:'Uploads are busy. Retry shortly.'})}
+    largeBodies++
+    let released=false
+    const release=()=>{if(!released){released=true;largeBodies--}}
+    res.once('finish',release)
+    res.once('close',release)
     next()
   },
   express.json({ limit: '7mb' }),
+  syncRoutes,
   diaryRoutes,
 )
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err)
+  if (err.retryAfter)res.set('Retry-After',String(err.retryAfter))
+  if (['57014','55P03','53300'].includes(err.code)||/timeout exceeded when trying to connect/i.test(err.message||'')){
+    res.set('Retry-After','5')
+    return res.status(503).json({error:'Tredit is busy. Your saved changes can be retried.'})
+  }
   if (err.code === '23505')
     return res.status(409).json({ error: 'You already have an active trip. Refresh to open it.' })
   if (['22P02', '23503'].includes(err.code))
@@ -44,13 +114,24 @@ app.use((err, req, res, next) => {
 const port = process.env.PORT || 5000
 try {
   await migrate()
-  app.listen(port, () => console.log('Tredit API is listening on port ' + port))
+  const deleteIdentity = id => clerkClient.users.deleteUser(id)
+  void processAccountDeletions(deleteIdentity)
+  setInterval(()=>void processAccountDeletions(deleteIdentity),15_000).unref()
+  void processPhotoCleanup()
+  setInterval(processPhotoCleanup, 60_000).unref()
+  void pruneRecognitionActivity()
+  setInterval(pruneRecognitionActivity, 60 * 60_000).unref()
+  const listener=app.listen(port, () => console.log('Tredit API is listening on port ' + port))
     .on('error', error => {
       console.error(error.code === 'EADDRINUSE'
         ? 'Port ' + port + ' is already in use. Check the existing API before starting another server.'
         : 'Could not start the API listener: ' + error.code)
       process.exit(1)
     })
+  listener.requestTimeout=90000
+  listener.headersTimeout=15000
+  listener.setTimeout(100000,socket=>socket.destroy())
+  listener.keepAliveTimeout=5000
 } catch (error) {
   console.error('PostgreSQL startup failed (' + (error.code || error.name) + '). Check DATABASE_URL and run npm run db:start if using the local development cluster.')
   process.exit(1)

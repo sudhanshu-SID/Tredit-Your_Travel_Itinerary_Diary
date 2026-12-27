@@ -1,116 +1,36 @@
-import { Compass, ChevronsDown, Shield, Map, Share2, ArrowRight } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-
+import { createElement } from 'react'
+import { Link } from 'react-router-dom'
+import { Compass, CalendarDays, Camera, HandHeart, ArrowRight, Shield } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
 export default function Onboarding() {
-  const navigate = useNavigate()
-
-  const userId = useStore((s) => s.user.id)
-  const handleGetStarted = (path = '/') => {
-    localStorage.setItem('tredit-welcome-' + userId, '1')
-    navigate(path)
-  }
-
-  return (
-    <div className="h-screen w-full overflow-y-auto scroll-snap-type-y snap-y snap-mandatory bg-background text-on-surface antialiased scroll-smooth">
-      {/* FULL SCREEN IMMERSIVE (Snap Section 1) */}
-      <section className="relative h-screen w-full flex flex-col justify-end p-8 overflow-hidden snap-start">
-        <div className="absolute inset-0 z-0 bg-surface-container">
-          <img
-            alt="Modern traveler looking at a sunset"
-            className="w-full h-full object-cover opacity-90 mix-blend-overlay"
-            src="https://images.unsplash.com/photo-1522881451255-f59ad836fdfb?q=80&w=2000"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10"></div>
-        </div>
-
-        <header className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-20">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary p-1.5 rounded-lg text-white">
-              <Compass size={24} strokeWidth={2.5} />
-            </div>
-            <h1 className="text-2xl font-extrabold tracking-tighter text-white">Tredit.</h1>
-          </div>
-          <button
-            onClick={() => handleGetStarted()}
-            className="text-white/80 hover:text-white font-medium text-sm transition-colors"
-          >
-            Skip
-          </button>
-        </header>
-
-        <div className="relative z-10 space-y-6 mb-12">
-          <h2 className="font-headline text-5xl md:text-6xl font-black text-white leading-tight drop-shadow-md">
-            Your world,
-            <br />
-            archived.
-          </h2>
-          <p className="text-white/90 text-lg md:text-xl font-medium max-w-sm drop-shadow-sm">
-            Keep a private travel diary and share the tips that could help the next visitor.
-          </p>
-          <div className="flex justify-center pt-8">
-            <ChevronsDown size={32} className="text-white/60" />
-          </div>
-        </div>
+  const complete=useStore(state=>state.completeOnboarding)
+  const steps=[
+    {Icon:CalendarDays,title:'Plan before you go',text:'Choose travel dates and build a day-by-day itinerary.',to:'/plan/new',action:'Plan a trip'},
+    {Icon:Camera,title:'Keep your memories',text:'Record places, photos and notes in your private diary, even offline.',to:'/trip',action:'Start a travel diary'},
+    {Icon:HandHeart,title:'Help fellow travellers',text:'Find useful community advice and share your own discoveries when ready.',to:'/explore',action:'Explore shared diaries'},
+  ]
+  return <main className="min-h-[100dvh] bg-surface">
+    <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-8">
+      <div className="flex items-center gap-2"><span className="rounded-xl bg-primary p-2 text-white"><Compass size={23} aria-hidden="true"/></span><span className="text-2xl font-extrabold tracking-tight">Tredit.</span></div>
+      <Link to="/" onClick={complete} className="action">Go to Home</Link>
+    </header>
+    <div className="mx-auto grid max-w-6xl items-start gap-4 px-4 pb-10 pt-2 sm:px-8 md:grid-cols-[1fr_1fr] md:gap-12 md:pt-14">
+      <section className="relative isolate overflow-hidden rounded-2xl bg-[#102b40] p-5 text-white sm:p-8 lg:min-h-[420px] lg:flex lg:flex-col lg:justify-end">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#102b40] via-[#102b40]/85 to-black/90"/>
+        <h1 className="sm:max-w-[16ch] text-[1.625rem] font-extrabold leading-tight sm:text-4xl lg:text-5xl">Plan trips. Keep memories. Help fellow travellers.</h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-white/90 sm:text-base">Your travel planner and private diary, plus community advice for easier, more responsible journeys.</p>
+        <p className="mt-3 flex items-start gap-2 text-sm text-primary-fixed"><Shield size={18} className="shrink-0" aria-hidden="true"/> You choose what to share and when GPS tracking starts.</p>
       </section>
-
-      {/* BENTO VALUE PROPS (Snap Section 2) */}
-      <section className="h-screen w-full bg-surface p-6 md:p-12 flex flex-col justify-center gap-6 snap-start">
-        <div className="space-y-2 mb-2 max-w-lg mx-auto w-full text-center md:text-left">
-          <span className="text-primary font-black text-xs uppercase tracking-[0.2em]">
-            Why Tredit?
-          </span>
-          <h3 className="text-4xl font-headline font-black tracking-tight text-on-surface">
-            Thoughtful Exploration.
-          </h3>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 flex-grow max-h-[60vh] max-w-4xl mx-auto w-full">
-          <div className="col-span-2 bg-gradient-primary rounded-[2rem] p-8 flex flex-col justify-between shadow-lg shadow-primary/20 text-white relative overflow-hidden group">
-            <div className="absolute -right-10 -top-10 opacity-10 group-hover:scale-110 transition-transform duration-700">
-              <Shield size={200} strokeWidth={1} />
-            </div>
-            <div className="bg-white/20 w-fit p-3 rounded-2xl backdrop-blur-sm mb-8 relative z-10">
-              <Shield size={32} className="text-white" />
-            </div>
-            <div className="relative z-10">
-              <h4 className="font-extrabold text-2xl mb-2">Zero Background Tracking</h4>
-              <p className="text-sm text-white/80 font-medium max-w-xs">
-                We only record when you tell us to. Your battery and privacy are yours.
-              </p>
-            </div>
-          </div>
-          <div className="bg-surface-container-low border border-outline-variant/10 rounded-[2rem] p-6 flex flex-col justify-between shadow-sm group hover:shadow-md transition-shadow">
-            <div className="bg-secondary/10 w-fit p-3 rounded-2xl mb-4 group-hover:scale-110 transition-transform">
-              <Map size={24} className="text-secondary" />
-            </div>
-            <p className="font-extrabold text-lg leading-tight text-on-surface">
-              Beautifully Rendered Archives
-            </p>
-          </div>
-          <div className="bg-surface-container-low border border-outline-variant/10 rounded-[2rem] p-6 flex flex-col justify-between shadow-sm md:col-span-1 col-span-2 group hover:shadow-md transition-shadow">
-            <div className="bg-tertiary/10 w-fit p-3 rounded-2xl mb-4 group-hover:scale-110 transition-transform">
-              <Share2 size={24} className="text-tertiary" />
-            </div>
-            <p className="font-extrabold text-lg leading-tight text-on-surface">
-              Private Social Sharing
-            </p>
-          </div>
-        </div>
-        <div className="pt-4 flex justify-center pb-8">
-          <div className="w-2 h-2 rounded-full bg-outline-variant/30 mx-1.5"></div>
-          <div className="w-6 h-2 rounded-full bg-primary mx-1.5"></div>
-          <div className="w-2 h-2 rounded-full bg-outline-variant/30 mx-1.5"></div>
-        </div>
-      </section>
-
-      <section className="min-h-screen grid place-content-center gap-5 px-6 text-center snap-start">
-        <h2 className="text-4xl">Start your travel diary</h2>
-        <p>Collect your first pin on the road.</p>
-        <button className="action" onClick={() => handleGetStarted('/trip')}>
-          Start a trip <ArrowRight size={18} />
-        </button>
+      <section aria-labelledby="get-started" className="space-y-2">
+        <h2 id="get-started" className="text-xl sm:text-2xl font-extrabold">What would you like to do?</h2>
+        <ol className="divide-y divide-outline-variant/50 border-y border-outline-variant/50">
+          {steps.map(({Icon: StepIcon,title,text,to,action})=><li key={to} className="py-3 sm:py-5 flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">{createElement(StepIcon,{size:21,"aria-hidden":true})}</span>
+            <div className="min-w-0"><h3 className="font-bold">{title}</h3><p className="mt-1 text-sm leading-relaxed text-on-surface-variant">{text}</p><Link to={to} onClick={complete} className="mt-2 inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{action}<ArrowRight size={16} aria-hidden="true"/></Link></div>
+          </li>)}
+        </ol>
       </section>
     </div>
-  )
+  </main>
 }

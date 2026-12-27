@@ -1,0 +1,89 @@
+﻿name: Tredit verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: tredit_ci
+          POSTGRES_PASSWORD: tredit_ci
+          POSTGRES_DB: tredit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tredit_ci -d tredit_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      CI: 'true'
+      TEST_DATABASE_URL: postgresql://tredit_ci:tredit_ci@127.0.0.1:5432/tredit_test
+      # Synthetic publishable key for the offline browser shell. No live Clerk credentials are used.
+      VITE_CLERK_PUBLISHABLE_KEY: pk_test_dHJlZGl0LXRlc3QuY2xlcmsuYWNjb3VudHMuZGV2JA==
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Backend tests (require integration coverage)
+        run: npm run test:ci
+        working-directory: backend
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Frontend lint
+        run: npm run lint
+        working-directory: frontend
+
+      - name: Frontend unit tests
+        run: npm test
+        working-directory: frontend
+
+      - name: Production build
+        run: npm run build
+        working-directory: frontend
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+
+      - name: Production offline and UI journeys
+        run: npx playwright test --config=playwright.config.js --workers=1 --output=test-results/production
+        working-directory: frontend
+
+      - name: Signed-in UI and accessibility fixtures
+        run: npx playwright test --config=playwright.dev.config.js --workers=1 --output=test-results/signed-in
+        working-directory: frontend
+
+      - name: Real-database traveller journeys
+        run: npx playwright test --config=playwright.integration.config.js --workers=1 --output=test-results/journeys
+        working-directory: frontend
+
+      - name: Browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tredit-browser-failures
+          path: frontend/test-results
+          if-no-files-found: ignore

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" fill="none" stroke="#488b94" stroke-opacity=".33">
+<defs>
+<linearGradient id="edge" x2="0" y2="1">
+<stop stop-color="black"/><stop offset=".12" stop-color="white"/>
+<stop offset=".88" stop-color="white"/><stop offset="1" stop-color="black"/>
+</linearGradient>
+<mask id="fade"><rect width="900" height="680" stroke="none" fill="url(#edge)"/></mask>
+<path id="ridge" vector-effect="non-scaling-stroke" d="M-235 17C-221-31-144 8-120-60S-29-153 9-136C81-104 61-39 147-36S243 48 164 74C104 94 68 67 20 117S-77 141-117 82C-153 29-252 77-235 17Z"/>
+<g id="hill">
+<use href="#ridge" transform="scale(0.085)"/>
+<use href="#ridge" transform="scale(0.170)"/>
+<use href="#ridge" transform="scale(0.255)"/>
+<use href="#ridge" transform="scale(0.340)"/>
+<use href="#ridge" transform="scale(0.425)"/>
+<use href="#ridge" transform="scale(0.510)"/>
+<use href="#ridge" transform="scale(0.595)"/>
+<use href="#ridge" transform="scale(0.680)"/>
+<use href="#ridge" transform="scale(0.765)"/>
+<use href="#ridge" transform="scale(0.850)"/>
+<use href="#ridge" transform="scale(0.935)"/>
+<use href="#ridge" transform="scale(1.020)"/>
+<use href="#ridge" transform="scale(1.105)"/>
+<use href="#ridge" transform="scale(1.190)"/>
+<use href="#ridge" transform="scale(1.275)"/>
+<use href="#ridge" transform="scale(1.360)"/>
+<use href="#ridge" transform="scale(1.445)"/>
+<use href="#ridge" transform="scale(1.530)"/>
+<use href="#ridge" transform="scale(1.615)"/>
+<use href="#ridge" transform="scale(1.700)"/>
+</g></defs>
+<g mask="url(#fade)">
+<use href="#hill" transform="translate(765 65) rotate(-34)"/>
+<use href="#hill" transform="translate(98 548) rotate(-50)"/>
+<path stroke-dasharray="4 6" stroke-width="2" d="M90 565 Q340 697 402 416T789 90"/>
+<g fill="#488b94" fill-opacity=".6"><circle cx="90" cy="565" r="6"/><circle cx="789" cy="90" r="6"/></g>
+</g></svg>

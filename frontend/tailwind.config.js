@@ -11,8 +11,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "#f8f9fa",
-        primary: "#0040a1",
+        background: "#faf9f6",
+        primary: "#174eb6",
         "primary-container": "#0056d2",
         "primary-fixed": "#dae2ff",
         secondary: "#9f4200",
@@ -26,7 +26,7 @@ export default {
         "surface-container-highest": "#e1e3e4",
         "surface-container-lowest": "#ffffff",
         "surface-dim": "#d9dadb",
-        "on-surface": "#191c1d",
+        "on-surface": "#13283b",
         "on-surface-variant": "#424654",
         "on-primary": "#ffffff",
         "on-secondary": "#ffffff",
@@ -37,8 +37,9 @@ export default {
         "on-error-container": "#93000a", // from the HTML snippet shown earlier
       },
       fontFamily: {
-        display: ['Plus Jakarta Sans', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
+        display: ['DM Sans', 'sans-serif'],
+        headline: ['DM Sans', 'sans-serif'],
+        body: ['DM Sans', 'sans-serif'],
         serif: ['Crimson Pro', 'serif'],
       },
       borderRadius: {

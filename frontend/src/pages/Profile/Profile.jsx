@@ -1,12 +1,30 @@
-import { useState } from 'react'
-import { UserButton } from '@clerk/react'
+import ProfileHeader from './ProfileHeader'
+import { useState, useEffect, lazy, Suspense } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useAuthActions } from '../../components/layout/authActions'
 import { useStore } from '../../store/useStore'
-import TripCard from '../../components/common/TripCard'
+import DiaryCollection from '../../components/common/DiaryCollection'
+import ContributionHistory from './ContributionHistory'
+import TrustPanel from './TrustPanel'
+import ModerationPanel from './ModerationPanel'
+import SavedPlaces from './SavedPlaces'
+import AboutProfile from './AboutProfile'
+const PersonalTravelMap = lazy(() => import('./PersonalTravelMap'))
+import PrivacyAndData from './PrivacyAndData'
 
 export default function Profile() {
-  const { user, trips } = useStore()
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  const [tab, setTab] = useState('Published')
+  const { user, trips, unreadHelpful, isModerator, loadDiscoveryData, accountVerified } = useStore()
+  const { signOut, manage } = useAuthActions()
+  const [person,setPerson]=useState(null)
+  useEffect(()=>{
+    if (!accountVerified) return
+    const controller=new AbortController()
+    loadDiscoveryData('/me/profile',controller.signal).then(data=>{
+      if(data&&!controller.signal.aborted)setPerson({...data,id:user.id})
+    }).catch(()=>{})
+    return ()=>controller.abort()
+  },[accountVerified,user.id,loadDiscoveryData])
+  const [params, setParams] = useSearchParams()
   const groups = {
     Published: trips.filter((t) => t.createdByUserId === user.id && t.visibility === 'published'),
     Saved: trips.filter((t) => t.saved),
@@ -15,51 +33,52 @@ export default function Profile() {
       (t) => t.createdByUserId !== user.id && t.visibility === 'private',
     ),
   }
+  const personalTabs=['About','Travel map','Privacy & data']
+  const tabs = ['Contributions', 'Saved places', ...Object.keys(groups), 'Trust', ...(isModerator ? ['Moderation'] : [])]
+  const tab = [...personalTabs,...tabs].find(label => label.toLowerCase().replaceAll(' ', '-') === params.get('tab')) || 'Published'
+  const setTab = label => setParams({ tab: label.toLowerCase().replaceAll(' ', '-') })
   return (
     <main className="page-shell">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1>Your profile</h1>
-        <UserButton />
+        <div className="flex flex-wrap gap-2">
+          {manage && <button className="action" onClick={manage}>Manage account</button>}
+          <button className="action" onClick={signOut}>Sign out</button>
+        </div>
       </div>
-      <section className="my-8 rounded-lg bg-white p-6 shadow-ambient">
-        <h2>{user.name}</h2>
-        <p className="my-3">{user.treditScore} helpful votes on your published tips</p>
-        <p className="text-sm text-on-surface-variant">
-          Give this traveller ID to someone who wants to share a private diary with you.
-        </p>
-        <code className="block break-all mt-2 select-all">{user.id}</code>
+      <section className="my-6 rounded-md bg-surface-container-low p-5">
+        <ProfileHeader person={person?.id===user.id?{...user,...person}:user} avatar={user.avatarUrl}/>
+        {tab !== 'Contributions' && <button type="button" className="mt-2 text-sm font-semibold text-primary underline underline-offset-4" onClick={() => setTab('Contributions')}>{user.treditScore} Tredit Score · View contributions{unreadHelpful > 0 && ` (${unreadHelpful} new)`}</button>}
+
+        <div role="group" aria-label="Personal profile tools" className="mt-4 flex flex-wrap gap-2">
+          {personalTabs.map(label=><button key={label} className={`action ${tab===label?'bg-primary text-white':''}`} aria-pressed={tab===label} onClick={()=>setTab(label)}>{label}</button>)}
+        </div>
       </section>
-      <label className="mb-6 flex items-center gap-3">
-        <input
-          type="checkbox"
-          checked={dark}
-          onChange={(event) => {
-            const enabled = event.target.checked
-            document.documentElement.classList.toggle('dark', enabled)
-            localStorage.setItem('tredit-theme', enabled ? 'dark' : 'light')
-            setDark(enabled)
-          }}
-        />
-        Dark appearance
-      </label>
-      <div className="flex flex-wrap gap-2 mb-5">
-        {Object.keys(groups).map((label) => (
+
+      <div role="group" aria-label="Profile sections" className="flex gap-2 mb-6 border-b border-outline-variant/40 pb-4 overflow-x-auto sm:flex-wrap">
+        {tabs.map((label) => (
           <button
             key={label}
-            className="action"
+            className={`shrink-0 whitespace-nowrap rounded-md px-4 py-3 text-sm font-semibold transition-colors ${tab === label ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'}`}
             aria-pressed={label === tab}
             onClick={() => setTab(label)}
           >
-            {label}
+            {label === 'Saved' ? 'Saved diaries & copies' : label === 'Trust' ? 'Reports & appeals' : label}{label === 'Contributions' && unreadHelpful > 0 && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs text-white" aria-label={`${unreadHelpful} unread helpful votes`}>{unreadHelpful > 99 ? '99+' : unreadHelpful}</span>}
           </button>
         ))}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {groups[tab].map((trip) => (
-          <TripCard key={trip.id} trip={trip} />
-        ))}
-      </div>
-      {!groups[tab].length && <p>No diaries here yet.</p>}
+      {tab === 'About' ? <AboutProfile key={user.id} onSaved={setPerson} /> : tab === 'Travel map' ? <Suspense fallback={<p role="status">Opening private map...</p>}><PersonalTravelMap key={user.id} /></Suspense> : tab === 'Privacy & data' ? <PrivacyAndData key={user.id} /> : tab === 'Saved places' ? <SavedPlaces key={user.id} /> : tab === 'Contributions' ? <ContributionHistory key={user.id} /> : tab === 'Saved' ? (
+        <section className="space-y-4">
+          <h2>Saved diaries</h2>
+          <p className="text-sm text-on-surface-variant">Bookmarks open the traveller?s original diary. Find individual stops and tips in <button className="font-semibold text-primary underline" onClick={()=>setTab('Saved places')}>Saved places</button>.</p>
+          <DiaryCollection filters={{scope:'saved'}} trips={groups.Saved} empty="Bookmark a public diary to keep it here."/>
+          <h2 className="pt-4">Copied itineraries</h2>
+          <p className="text-sm text-on-surface-variant">Your own versions of other travellers? trips. Open a copy to see your changes.</p>
+          <DiaryCollection filters={{scope:'copies'}} trips={trips.filter(t=>t.createdByUserId===user.id && t.source)} empty="No copied itineraries yet."/>
+        </section>
+      ) : tab === 'Trust' ? <TrustPanel key={user.id} /> : tab === 'Moderation' ? <ModerationPanel key={user.id} /> : (
+        <DiaryCollection key={tab} filters={{scope:({Published:"my-published",Following:"following","Shared with me":"shared"})[tab]}} trips={groups[tab]} empty="No diaries here yet."/>
+      )}
     </main>
   )
 }
