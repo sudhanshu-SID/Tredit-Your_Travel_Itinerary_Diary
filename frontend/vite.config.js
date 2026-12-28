@@ -1,15 +1,15 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
 function offlineShell() {
-  const travelAssets = readdirSync(new URL('./public/travel/',import.meta.url))
-    .filter(name=>/\.(jpg|woff2)$/.test(name)).map(name=>'/travel/'+name)
-  const shellAssets = ['/', '/favicon.svg', '/terrain.svg', '/photo-credits.html', ...travelAssets,
-    ...['goa','manali','rishikesh','ladakh'].map(slug=>'/places/'+slug+'.jpg')]
+  const photos = JSON.parse(readFileSync(new URL('./src/utils/destinationPhotos.json', import.meta.url)))
+  const featured = ['goa','manali','rishikesh','ladakh','jaipur','kerala','kyoto','agra','paris']
+  const shellAssets = ['/', '/favicon.svg', '/terrain.svg', '/photo-credits.html',
+    '/travel/dm-sans.woff2', '/travel/fraunces.woff2']
   const source = readFileSync(new URL('./offline-worker.js', import.meta.url), 'utf8')
-  const worker = config => 'self.TREDIT_BUILD = ' + JSON.stringify(config) + ';\n' + source
+  const worker = config => 'self.TREDIT_BUILD = ' + JSON.stringify({...config, photos: Object.values(photos), featured: featured.map(name => photos[name])}) + ';\n' + source
   return {
     name: 'tredit-offline-shell',
     configureServer(server) {
@@ -23,7 +23,7 @@ function offlineShell() {
       order: 'post',
       handler(_options, bundle) {
         const assets = [...shellAssets, ...Object.keys(bundle).filter(name => name !== 'offline-worker.js').map(name => '/' + name)]
-        const version = createHash('sha256').update(source + JSON.stringify(assets)).digest('hex').slice(0, 16)
+        const version = createHash('sha256').update(source + JSON.stringify([assets,photos])).digest('hex').slice(0, 16)
         this.emitFile({ type: 'asset', fileName: 'offline-worker.js', source: worker({ version, assets }) })
       },
     },

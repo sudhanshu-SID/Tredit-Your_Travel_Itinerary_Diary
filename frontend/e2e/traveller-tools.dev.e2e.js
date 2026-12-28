@@ -7,7 +7,10 @@ test('home, menu, catalogue and quick diary drafts',async({page,context},testInf
   const trip={id:'my-trip',title:'My holiday',status:'active',visibility:'private',createdByUserId:id,author:'Traveller',currentDay:1,revision:'1',destination:'Goa',routeSamples:[],route:[],days:[],pins:[],plannedStops:[]}
   const url='/e2e/moderation.fixture.html?view=journey&account='+id+'&path='
   const catalog=[{name:'Kyoto',slug:'kyoto',country:'Japan',region:'Kyoto'},{name:'Panaji',slug:'panaji',country:'India',region:'Goa'}]
-  await page.route(u=>u.origin!=='http://127.0.0.1:4178',r=>r.abort())
+  await page.route(u=>u.origin!=='http://127.0.0.1:4178' && u.hostname!=='res.cloudinary.com',r=>r.abort())
+  // Keep browser fixtures independent of the external CDN.
+  await context.route('https://res.cloudinary.com/**/tredit/catalog/*.jpg', route =>
+    route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"/>'}))
   await page.route('**/api/**',r=>{
     const path=new URL(r.request().url()).pathname
     if(path==='/api/profile')return r.fulfill({status:204})

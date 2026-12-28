@@ -62,7 +62,7 @@ The destination catalog currently contains six editorial entries. Community diar
 - React and Vite with React Router, Zustand and Tailwind CSS.
 - GSAP animations, Lucide icons and Leaflet maps.
 - Express and PostgreSQL for the API and traveller data.
-- Clerk for account access and Cloudinary for authenticated pin photos.
+- Clerk for account access and Cloudinary for public destination images and authenticated pin photos. The catalogue stores versioned HTTPS image URLs. The offline worker caches featured photos during installation and other photos as they load.
 
 ## Run locally
 

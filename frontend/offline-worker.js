@@ -3,11 +3,13 @@ const cacheName = 'tredit-shell-' + build.version
 const shell = '/'
 const isApi = path => path === '/api' || path.startsWith('/api/')
 
+const photos = new Set(build.photos)
+
 function staticRequest(url) {
+  if (photos.has(url.href)) return true
   return url.origin === self.location.origin &&
     !isApi(url.pathname) &&
     (build.assets.includes(url.pathname) ||
-      /^\/places\/[a-z0-9-]+\.jpg$/.test(url.pathname) ||
       (build.version === 'development' &&
         /^\/(src\/|@vite\/|@react-refresh|@id\/|@fs\/|node_modules\/)/.test(url.pathname)) ||
       url.pathname === '/favicon.svg')
@@ -17,6 +19,9 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName)
     await cache.addAll(build.assets)
+    // A CDN outage must never prevent installation of the offline diary.
+    await Promise.allSettled(build.featured.map(url =>
+      cache.add(new Request(url, { signal: AbortSignal.timeout(8000) }))))
     await self.skipWaiting()
   })())
 })
@@ -33,7 +38,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
-  if (request.method !== 'GET' || url.origin !== self.location.origin || isApi(url.pathname)) return
+  if (request.method !== 'GET' || (!photos.has(url.href) && url.origin !== self.location.origin) || isApi(url.pathname)) return
   if (request.mode === 'navigate' && url.pathname !== '/photo-credits.html') {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName)
@@ -54,12 +59,12 @@ self.addEventListener('fetch', event => {
       // Only public app-shell assets and destination photos are stored here. Vite's Origin header
       // varies between precaching and crossorigin module requests.
       const cached = await cache.match(
-        build.version === 'development' ? url.href : url.pathname,
+        photos.has(url.href) || build.version === 'development' ? url.href : url.pathname,
         { ignoreVary: true },
       )
-      if (cached && build.version !== 'development') return cached
+      if (cached && (photos.has(url.href) || build.version !== 'development')) return cached
       try {
-        const response = await fetch(request)
+        const response = photos.has(url.href) ? await fetch(url.href) : await fetch(request)
         if (response.ok) await cache.put(request, response.clone())
         return response
       } catch {

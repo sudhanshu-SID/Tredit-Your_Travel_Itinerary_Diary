@@ -3,7 +3,10 @@ import { Buffer } from 'node:buffer'
 
 async function prepareOffline(page, context, trips = []) {
   const origin = 'http://127.0.0.1:4178'
-  await page.route(url => url.origin !== origin, route => route.abort())
+  await page.route(url => url.origin !== origin && url.hostname !== 'res.cloudinary.com', route => route.abort())
+  // Keep browser fixtures independent of the external CDN.
+  await context.route('https://res.cloudinary.com/**/tredit/catalog/*.jpg', route =>
+    route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"/>'}))
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: 12.9, longitude: 77.6 })
   await page.goto('/')

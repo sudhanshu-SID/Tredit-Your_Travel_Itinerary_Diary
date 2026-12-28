@@ -1,3 +1,4 @@
+import { destinationPhoto } from '../../utils/destinationPhoto'
 import MediaImage from '../../components/common/MediaImage'
 import { useEffect, useRef, useState } from 'react'
 import { Search, ArrowRight, ArrowDown, Plane, Leaf, Camera, Footprints, MapPin } from 'lucide-react'
@@ -8,11 +9,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import HomeMission from './HomeMission'
 
 const postcards = [
-  ['jaipur','Jaipur','India','jaipur'],
-  ['kyoto','Kyoto','Japan','japan'],
-  ['paris','Paris','France','paris'],
-  ['agra','Agra','India','taj'],
-  ['kerala','Kerala','India','kerala']
+  ['jaipur','Jaipur','India'],
+  ['kyoto','Kyoto','Japan'],
+  ['paris','Paris','France'],
+  ['agra','Agra','India'],
+  ['kerala','Kerala','India']
 ]
 
 export default function HomePage() {
@@ -99,8 +100,8 @@ export default function HomePage() {
             </div>
           </div>
           <div className="postcards" data-hero-media>
-            {postcards.slice(0,3).map(([slug,city,country,image])=><Link key={slug} to={'/destination/'+slug} className="postcard">
-              <img src={'/travel/'+image+'.jpg'} alt="" loading="eager"/>
+            {postcards.slice(0,3).map(([slug,city,country])=><Link key={slug} to={'/destination/'+slug} className="postcard">
+              <img src={destinationPhoto(city)} alt="" loading="eager"/>
               <span>{city}<small>{country}</small></span>
             </Link>)}
             <svg className="flight-path" viewBox="0 0 220 90" aria-hidden="true"><path d="M3 78C35 22 91 65 99 31C106 -12 48 13 74 44S165 70 213 9" fill="none" stroke="currentColor" strokeWidth="2.3" strokeDasharray="6 6"/></svg>
@@ -156,9 +157,9 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 stagger-fade-in">
-            {postcards.slice().reverse().map(([slug,city,country,image],i)=>(
+            {postcards.slice().reverse().map(([slug,city,country],i)=>(
               <Link key={slug} to={'/destination/'+slug} className={'relative group overflow-hidden rounded-2xl '+(i===0?'col-span-2 h-60 md:row-span-2 md:h-full':'h-52')}>
-                <MediaImage alt="" src={'/travel/'+image+'.jpg'} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
+                <MediaImage alt="" src={destinationPhoto(city)} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
                 <div className="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/80 via-transparent to-transparent p-5 text-white">
                   <div><p className="text-xs font-semibold">{country}</p><h3 className="text-2xl">{city}</h3></div><ArrowRight/>
                 </div>

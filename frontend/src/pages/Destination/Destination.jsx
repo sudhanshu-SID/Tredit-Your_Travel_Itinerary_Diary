@@ -1,4 +1,4 @@
-import { cataloguePhoto } from '../../utils/destinationPhoto'
+import { cataloguePhoto, destinationPhoto } from '../../utils/destinationPhoto'
 import Highlights from './Highlights'
 import MediaImage from '../../components/common/MediaImage'
 import { useEffect,useState } from 'react'
@@ -31,7 +31,7 @@ export default function Destination() {
     <Link className="inline-flex min-h-6 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline" to="/explore?view=destinations">Back to destinations</Link>
     <header className="relative overflow-hidden rounded-lg">
       {banner ? <><MediaImage loading="eager" className="h-64 w-full object-cover" src={banner} alt="" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-6 pb-5 pt-14 text-white"><h1>{dest.name}</h1><p>{[dest.region,dest.country].filter(Boolean).join(', ')}</p></div></> : <div className="bg-primary/10 px-6 py-10"><MapPin className="text-primary mb-3" size={28}/><h1>{dest.name}</h1><p className="mt-2">{dest.region}, {dest.country}</p></div>}
-      {banner?.startsWith('/') && <a href={'/photo-credits.html#'+dest.slug} className="absolute right-3 top-3 rounded-md bg-black/70 px-3 py-2 text-xs text-white hover:underline">Photo credit</a>}
+      {banner && banner === destinationPhoto(dest.name) && <a href={'/photo-credits.html#'+dest.slug} className="absolute right-3 top-3 rounded-md bg-black/70 px-3 py-2 text-xs text-white hover:underline">Photo credit</a>}
     </header>
     <Highlights dest={dest} />
     <div className="flex flex-wrap gap-2"><Link to={'/explore/map?place='+dest.slug} className="action gap-2"><MapPin size={18}/>Find practical spots</Link><Link to={'/plan/new?destination='+encodeURIComponent(dest.name)} className="action gap-2">Plan a trip <ArrowRight size={16}/></Link></div>
