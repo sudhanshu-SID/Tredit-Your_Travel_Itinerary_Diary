@@ -54,8 +54,10 @@ test('solo plan and diary journey, followed by two-account publication, import, 
   try{
     let author=await journeyPage(ownerContext,owner)
     await test.step('a new traveller understands the app and plans an independent trip',async()=>{
+      await expect(author).toHaveURL(/\/onboarding$/)
+      await author.getByRole('link',{name:'Go to Home'}).click()
       await expect(author.getByRole('heading',{name:/Make a trip.*your own/})).toBeVisible()
-      await author.getByRole('link',{name:'Plan a trip',exact:true}).click()
+      await author.getByRole('link',{name:'Start planning',exact:true}).click()
       await expect(author.getByRole('heading',{name:'Plan a trip'})).toBeVisible()
       await expect(author.getByRole('button',{name:'Create plan'})).toBeDisabled()
       await author.getByLabel('Trip name').fill(title)
