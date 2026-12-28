@@ -313,6 +313,36 @@ body:has(dialog[open]) { overflow:hidden; }
 
 @font-face{font-family:"DM Sans";src:url('/travel/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
 @font-face{font-family:Fraunces;src:url('/travel/fraunces.woff2') format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
+.site-masthead > div > a {
+  font: italic 500 1.8rem Fraunces, Georgia, serif;
+  letter-spacing: -.04em;
+}
+.site-masthead > div > a svg { width: 24px; }
+.app-nav { box-shadow: none; }
+.app-nav a > div {
+  background: #29251f;
+  box-shadow: none;
+  width: 48px;
+  height: 48px;
+}
+html:not(.dark) :is(.site-masthead, .app-nav) {
+  background: #faf7f0;
+  color: #29251f;
+  border-color: #e4ded3;
+}
+html:not(.dark) .site-masthead > div > a svg,
+html:not(.dark) .app-nav [aria-current=page],
+html:not(.dark) .app-nav [aria-current=page] > span { color: #29251f; }
+html:not(.dark) .site-masthead [aria-label="Open my profile"] {
+  color: #29251f;
+  background: transparent;
+  border: 1px solid #d8d1c5;
+  font: italic 500 1.2rem Fraunces, Georgia, serif;
+}
+.app-nav [aria-current=page] > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .travel-hero {
   max-width:80rem; margin:auto; padding:clamp(2rem,5vw,5rem) clamp(1.25rem,5vw,4rem);
   display:grid; grid-template-columns:  .9fr 1.1fr; gap:6%; align-items:center;

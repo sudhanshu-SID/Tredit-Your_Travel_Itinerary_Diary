@@ -1,10 +1,10 @@
 import QuickPins from '../../components/trip/QuickPins'
-import MediaImage from '../../components/common/MediaImage'
+import JournalEntry, { EntryShortcuts, JournalDay } from '../../components/trip/JournalEntry'
 import { useConfirm } from '../../components/common/confirmContext'
 import { useEffect, useState, lazy, Suspense } from 'react'
 import {
   Play,
-  MapPin,
+  Search,
   List,
   Map as MapIcon,
   ChevronLeft,
@@ -18,13 +18,9 @@ import { useStore } from '../../store/useStore'
 const TripMap = lazy(() => import('../../components/map/TripMap'))
 import AddPinSheet from '../../components/trip/AddPinSheet'
 import PinControls from '../../components/trip/PinControls'
-import { pinPhotoUrl } from '../../utils/pinPhotoUrl'
 import ItineraryPlan from '../../components/trip/ItineraryPlan'
 import { TRACKING_MODES } from '../../utils/routeTracking'
 import { normalizeRouteSamples } from '../../utils/routeGeometry'
-import DirectionsLink from '../../components/common/DirectionsLink'
-import { tipCategoryLabel } from '../../utils/tipCategories'
-import TipTrust from '../../components/common/TipTrust'
 
 export default function Trip() {
   const confirm = useConfirm()
@@ -42,8 +38,10 @@ export default function Trip() {
     undoDay,
     finishTrip,
   } = useStore()
-  const [viewMode, setViewMode] = useState('split') // 'split', 'map', 'timeline'
-  const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const [viewMode, setViewMode] = useState('timeline')
+  const [entryType, setEntryType] = useState(null)
+  const [query, setQuery] = useState('')
+  const [searching, setSearching] = useState(false)
   const [editingPin, setEditingPin] = useState(null)
   const [recordStop, setRecordStop] = useState(null)
 
@@ -78,44 +76,101 @@ export default function Trip() {
 
   if (!activeTrip) return <StartDiary />
 
-  // ACTIVE TRIP DASHBOARD
+  const today = new Date()
+  const groups = new Map()
+  for (const pin of activeTrip.pins) {
+    const day = pin.day ?? activeTrip.currentDay
+    if (!groups.has(day)) groups.set(day, [])
+    groups.get(day).push(pin)
+  }
+  const filter = query.trim().toLowerCase()
+  const showMap = isRecording || viewMode !== 'timeline'
+
   return (
-    <main className="journal-page text-on-surface min-h-[100dvh] pb-24">
-      <header className="space-y-4 border-b border-outline-variant/40 px-4 py-4 md:px-6 md:flex md:flex-wrap md:justify-between md:items-end md:gap-4 md:space-y-0">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-primary">Day {activeTrip.currentDay} | Active diary</p>
-          <h1 className="mt-1 break-words text-2xl font-extrabold md:text-3xl">{activeTrip.title}</h1>
-          <p className="mt-1 text-sm text-on-surface-variant">{activeTrip.destination}</p>
-          <p role="status" className="mt-2 flex items-center gap-2 text-sm font-medium"><span className={`h-2.5 w-2.5 rounded-full ${isRecording?'bg-red-600':'bg-amber-500'}`}/>{isRecording?trackingLabels[trackingStatus]||'Recording':trackingLabels[trackingStatus]||'Paused'}{isRecording&&trackingAccuracy!=null&&' | GPS accuracy '+Math.round(trackingAccuracy)+' m'}</p>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs font-semibold text-on-surface-variant">GPS accuracy mode<select value={trackingMode} onChange={event=>setTrackingMode(event.target.value)} className="mt-1 block rounded-md text-sm"><option disabled value="">Select mode</option>{Object.entries(TRACKING_MODES).map(([mode,config])=><option key={mode} value={mode}>{config.title}</option>)}</select></label>
-          {isRecording?<button className="action gap-2" onClick={pauseRecording}><Pause size={16}/>Pause tracking</button>:<button className="action action-primary gap-2" onClick={resumeRecording}><Play size={16}/>Start tracking my day</button>}
-          <button className="action gap-2" onClick={handleFinishTrip}><CheckCircle size={16}/>Finish trip</button>
+    <main className="journal-page journal-book min-h-[100dvh] pb-32">
+      <header className="journal-toolbar">
+        <h1>{activeTrip.title}</h1>
+        <div role="group" aria-label="Diary view">
+          <button aria-pressed={viewMode === 'timeline' && !searching} onClick={() => {
+            setViewMode('timeline')
+            setSearching(false)
+            setQuery('')
+          }}>Timeline</button>
+          <button aria-pressed={searching} onClick={() => {
+            setSearching(!searching)
+            setQuery('')
+            setViewMode('timeline')
+          }}><Search size={15}/>Search</button>
+          <button aria-label="Map and timeline" aria-pressed={viewMode !== 'timeline'} onClick={() => setViewMode('split')}><MapIcon size={16}/>Map</button>
+          <button aria-label="Add a pin" className="journal-new" onClick={() => setEntryType('note')}><Plus size={17}/>New entry</button>
         </div>
       </header>
-      <QuickPins key={activeTrip.id} trip={activeTrip}/>
-      {paging&&accountVerified&&activeTrip.routeComplete===false&&<p className="px-4 py-2 text-sm text-on-surface-variant" role="status">Showing the recorded route available on this device. <button className="action ml-2" onClick={()=>void loadRoute(activeTrip.id)}>Refresh route</button></p>}
-      <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 md:px-6">
-        <div className="flex gap-2" role="group" aria-label="Diary view">
-          <button className="action gap-1" aria-label="Map and timeline" aria-pressed={viewMode==='split'} onClick={()=>setViewMode('split')}><List size={17}/>Map & entries</button>
-          <button className="action gap-1" aria-label="Full map" aria-pressed={viewMode==='map'} onClick={()=>setViewMode('map')}><MapIcon size={17}/>Map only</button>
-        </div>
-        <button aria-label="Add a pin" className="action action-primary gap-1.5" onClick={()=>setIsSheetOpen(true)}><Plus size={18}/>Add a pin</button>
-      </div>
+      <section className="journal-intro">
+        <p className="journal-meta">{today.toLocaleDateString('en-GB',{weekday:'long'})} · {activeTrip.destination} · Day {activeTrip.currentDay}</p>
+        <h2>{today.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</h2>
+        {searching ? (
+          <input type="search" autoFocus aria-label="Search diary entries" className="journal-prompt" placeholder="Search titles, places or notes" value={query} onChange={e => setQuery(e.target.value)}/>
+        ) : (
+          <button className="journal-prompt" onClick={() => setEntryType('note')}>What’s worth keeping from today?</button>
+        )}
+        <EntryShortcuts onAdd={setEntryType}/>
+        <a href="#trip-tools" className="journal-jump">{isRecording ? 'Tracking · Pause or manage trip' : 'Trip tools & GPS'} ↓</a>
+      </section>
+      {showMap && <>
+        <button className="action mx-4" onClick={() => setViewMode(viewMode === 'map' ? 'split' : 'map')}>
+          <List size={16}/>{viewMode === 'map' ? 'Show entries' : 'Full map'}
+        </button>
       <div className={`relative mx-4 md:mx-6 overflow-hidden rounded-[12px] border border-outline-variant/50 ${viewMode==='map'?'h-[65dvh]':'h-[42dvh] min-h-[260px] md:h-[48dvh]'}`}>
         <Suspense fallback={<div role="status" className="h-full bg-surface-container-low p-4">Opening route map...</div>}>
           <TripMap isRecording={isRecording} route={activeTrip?.route} routeSamples={activeTrip?.routeSamples} pins={activeTrip?.pins} currentDay={activeTrip.currentDay} trackingMode={trackingMode} destination={activeTrip.destination}/>
         </Suspense>
       </div>
-      {/* Timeline Section */}
-      <div
-        className={`flex-1 bg-surface relative z-10 transition-all duration-500 ease-in-out flex flex-col ${viewMode === 'map' ? 'hidden' : ''}`}
-      >
-        {/* Timeline Content */}
-        <div className="flex-1 px-4 md:px-6 pt-5 pb-10">
-          <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
-            <h2 className="text-2xl font-extrabold">Diary entries</h2>
+
+      </>}
+      {paging && accountVerified && activeTrip.routeComplete === false && <button className="action" onClick={() => loadRoute(activeTrip.id)}>Refresh route</button>}
+      {viewMode !== 'map' && <>
+        <section aria-label="Diary entries" className="journal-stream">
+          {Array.from(groups.keys()).sort((a,b) => b-a).map(day => {
+            const pins = groups.get(day)
+            const matches = pins.filter(pin => [pin.title, pin.note, pin.locationName, pin.ethicalNote, pin.type].some(value => value?.toLowerCase().includes(filter)))
+            if (!matches.length) return null
+            return <section key={day}>
+              <JournalDay day={day} pins={pins}/>
+              {matches.map(pin => {
+                const i = pins.indexOf(pin)
+                return <JournalEntry key={pin.id} pin={pin} destination={activeTrip.destination}>
+                  {pin.planStopId && <p className="text-xs">Planned visit</p>}
+                  {pin.routeSampleId && <p className="text-xs">Linked to a recorded route point</p>}
+                    {pin.moderationState !== 'hidden' && <Link className="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-4" to={'/explore/map?source=' + encodeURIComponent(pin.id)}>Share as map spot</Link>}
+                    <PinControls
+                      tripId={activeTrip.id}
+                      pin={pin}
+                      first={i === 0}
+                      last={i === pins.length - 1}
+                      onEdit={() => setEditingPin(pin)}
+                    />
+
+                </JournalEntry>
+              })}
+            </section>
+          })}
+          <p className="journal-empty">{filter ? 'No matching entries' : 'Your diary is empty. Add your first memory, note or useful travel tip.'}</p>
+        </section>
+          {activeTrip.planDays && (
+            <ItineraryPlan key={activeTrip.id + ':' + activeTrip.currentDay} trip={activeTrip} onRecord={setRecordStop} />
+          )}
+
+
+      </>}
+      <section id="trip-tools" tabIndex={-1} className="journal-tools" aria-label="Trip tools">
+        <div className="flex flex-wrap items-end justify-center gap-3">
+          <p role="status" className="self-center text-sm">{isRecording || trackingStatus !== 'paused' ? trackingLabels[trackingStatus] : 'GPS paused'}{isRecording && trackingAccuracy != null && ' · GPS accuracy ' + Math.round(trackingAccuracy) + ' m'}</p>
+          <label className="text-xs font-semibold text-on-surface-variant">GPS accuracy mode<select value={trackingMode} onChange={event=>setTrackingMode(event.target.value)} className="mt-1 block rounded-md text-sm"><option disabled value="">Select mode</option>{Object.entries(TRACKING_MODES).map(([mode,config])=><option key={mode} value={mode}>{config.title}</option>)}</select></label>
+          {isRecording?<button className="action gap-2" onClick={pauseRecording}><Pause size={16}/>Pause tracking</button>:<button className="action action-primary gap-2" onClick={resumeRecording}><Play size={16}/>Start tracking my day</button>}
+          <button className="action gap-2" onClick={handleFinishTrip}><CheckCircle size={16}/>Finish trip</button>
+
+        </div>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
             {!isRecording && (
               <div className="flex flex-wrap justify-end gap-2">
                 {activeTrip.currentDay > 1 && <button onClick={handleUndoDay} className="action text-xs">Undo last day</button>}
@@ -124,82 +179,17 @@ export default function Trip() {
                 </button>
               </div>
             )}
-          </div>
-          <Link to={'/trip/' + activeTrip.id} className="action mb-5 inline-flex">
-            Manage diary / cancel trip
-          </Link>
-          {activeTrip.planDays && (
-            <ItineraryPlan key={activeTrip.id + ':' + activeTrip.currentDay} trip={activeTrip} onRecord={setRecordStop} />
-          )}
 
-          <div className="relative border-l-2 border-primary/20 ml-3 space-y-8 pb-12">
-            {activeTrip.pins.length === 0 ? (
-              <div className="pl-6 text-on-surface-variant italic font-serif opacity-70">
-                Your diary is empty. Add your first memory, note or useful travel tip.
-              </div>
-            ) : (
-              // Group pins chronologically (simplest way is just mapping them for now, but we show the day they were added)
-              activeTrip.pins.map((pin, i) => (
-                <div key={pin.id || i} className="relative pl-6">
-                  {/* Timeline Dot */}
-                  <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-primary ring-4 ring-surface" />
-
-                  {/* Content */}
-                  <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/10">
-                    <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-bold text-lg">{pin.title}</h4>
-                      <div className="flex gap-2">
-                        {pin.day && (
-                          <span className="text-[10px] uppercase font-bold text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">
-                            Day {pin.day}
-                          </span>
-                        )}
-                        <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
-                          {pin.type}
-                        </span>
-                      </div>
-                    </div>
-                    {pin.note && (
-                      <p className="text-on-surface-variant text-sm font-serif">{pin.note}</p>
-                    )}
-
-                    {pin.ethicalNote && <div className="mt-2 rounded-md travel-tip p-3"><p className="text-xs font-semibold text-secondary">{tipCategoryLabel(pin.tipCategory)}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-on-surface">{pin.ethicalNote}</p></div>}
-                    <div className="mt-2"><TipTrust pin={pin} /></div>
-                    {pin.planStopId && <p className="mt-2 text-xs text-on-surface-variant">Planned visit</p>}
-                    {(Number.isFinite(pin.lat) || pin.locationName) && (
-                      <div className="mt-3 flex items-center gap-1 text-xs font-bold text-on-surface-variant/70">
-                        <MapPin
-                          size={12}
-                          className={Number.isFinite(pin.lat) ? 'text-primary' : ''}
-                        />
-                        {pin.locationName || (pin.locationSource === 'map' ? 'Approximate map location' : pin.routeSampleId ? 'Recorded route location' : 'Saved GPS location')}
-                      </div>
-                    )}
-                    {pin.routeSampleId && <p className="mt-1 text-xs text-on-surface-variant">Linked to a recorded route point</p>}
-                    <DirectionsLink pin={pin} destination={activeTrip.destination} className="mt-2" />
-                    {pin.hasPhoto && (
-                      <MediaImage src={pinPhotoUrl(pin)} alt={pin.title} photo loading="lazy" className="mt-3 max-h-48 rounded-md object-contain" />
-                    )}
-                    {pin.moderationState !== 'hidden' && <Link className="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-4" to={'/explore/map?source=' + encodeURIComponent(pin.id)}>Share as map spot</Link>}
-                    <PinControls
-                      tripId={activeTrip.id}
-                      pin={pin}
-                      first={activeTrip.pins[i - 1]?.day !== pin.day}
-                      last={activeTrip.pins[i + 1]?.day !== pin.day}
-                      onEdit={() => setEditingPin(pin)}
-                    />
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          <Link to={'/trip/' + activeTrip.id} className="action">Manage diary / cancel trip</Link>
         </div>
-      </div>
+        <QuickPins key={activeTrip.id} trip={activeTrip}/>
+      </section>
 
-      {isSheetOpen && (
+      {entryType && (
         <AddPinSheet
           isOpen
-          onClose={() => setIsSheetOpen(false)}
+          initialType={entryType}
+          onClose={() => setEntryType(null)}
           currentDay={activeTrip.currentDay}
         />
       )}
@@ -235,7 +225,7 @@ function StartDiary() {
   }
 
     return (
-      <main className="journal-page font-body text-on-surface min-h-[100dvh] pb-24 flex flex-col">
+      <main className="journal-page journal-book journal-start font-body min-h-[100dvh] pb-24 flex flex-col">
         <nav className="p-6 flex items-center">
           <Link
             to="/"

@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin } from 'lucide-react'
 import { useStore } from '../../store/useStore'
-import PinItem from '../../components/common/PinItem'
+import JournalEntry, { JournalDay } from '../../components/trip/JournalEntry'
 import SavedEntryActions from '../../components/common/SavedEntryActions'
 import TipFeedback from '../../components/common/TipFeedback'
 import TipReport from '../../components/common/TipReport'
@@ -180,7 +180,7 @@ export default function TripDetail() {
   }
 
   return (
-    <main className="journal-page mx-auto max-w-2xl px-6 pt-8 pb-32">
+    <main className="journal-page journal-book journal-detail mx-auto px-6 pt-8 pb-32">
       <Link to={own?"/ledger":trip.visibility==="published"?"/explore":"/profile?tab=shared-with-me"} className="inline-flex items-center gap-2 text-primary font-semibold">
         <ArrowLeft size={16} /> {own?"My trips":trip.visibility==="published"?"Explore":"Shared with me"}
       </Link>
@@ -219,18 +219,14 @@ export default function TripDetail() {
         <ItineraryPlan key={"itinerary-" + trip.id} trip={trip} onRecord={setRecordStop} />
       )}
       {own && !preview && trip.planDays && <h2 className="text-2xl font-bold mb-5">Diary entries</h2>}
+      <div className="journal-stream">
       {[...groups.values()]
         .sort((a, b) => (a.day || Infinity) - (b.day || Infinity))
         .map((group) => (
-          <section key={group.day} className="mb-8 space-y-3">
-            <h2 className="text-2xl font-serif font-semibold">
-              {group.day ? `Day ${group.day}` : 'Trip pins'}
-              {group.title && ` · ${group.title}`}
-            </h2>
-            {group.summary && <p>{group.summary}</p>}
+          <section key={group.day}>
+            <JournalDay {...group}/>
             {group.pins.map((pin, index) => (
-              <div key={pin.id} id={`pin-${pin.id}`} tabIndex={-1} className="scroll-mt-6 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                <PinItem pin={preview ? readerPinPreview(pin) : pin} destination={trip.destination} />
+              <JournalEntry key={pin.id} pin={preview ? readerPinPreview(pin) : pin} destination={trip.destination}>
                 {own && !preview && pin.moderationState !== 'hidden' && <Link className="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-4" to={'/explore/map?source=' + encodeURIComponent(pin.id)}>Share as map spot</Link>}
                 {own && !preview && pin.routeSampleId && <p className="text-xs mt-2 text-on-surface-variant">Linked to a recorded route point</p>}
                 {own && !preview && pin.planStopId && (
@@ -252,10 +248,11 @@ export default function TripDetail() {
                 )}
                 {!preview && trip.visibility === 'published' && pin.moderationState !== 'hidden' && <div className="mt-2"><SavedEntryActions id={pin.id} /></div>}
                 {!own && trip.visibility === 'published' && <TipReport pin={pin} />}
-              </div>
+              </JournalEntry>
             ))}
           </section>
         ))}
+      </div>
       {groups.size === 0 && (
         <p className="text-on-surface-variant">This diary has no entries yet.</p>
       )}

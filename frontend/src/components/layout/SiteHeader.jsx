@@ -22,7 +22,7 @@ export default function SiteHeader(){
     setDark(!dark)
     localStorage.setItem('tredit-theme',dark?'light':'dark')
   }
-  return <header className="relative z-[1001] border-b border-outline-variant/25 bg-surface">
+  return <header className="site-masthead relative z-[1001] border-b border-outline-variant/25 bg-surface">
     <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:h-20 sm:px-8">
       <Link to="/" aria-label="Tredit home" className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
         <Compass className="rotate-12 text-primary" size={31} strokeWidth={2.3}/>Tredit.

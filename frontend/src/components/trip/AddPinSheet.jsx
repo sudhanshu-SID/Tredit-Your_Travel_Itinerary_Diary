@@ -18,7 +18,7 @@ function sampleLabel(sample, index) {
     (Number.isFinite(sample.accuracy) ? ' · ±' + Math.round(sample.accuracy) + ' m' : '')
 }
 
-export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, plannedStop, quick }) {
+export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, plannedStop, quick, initialType = 'note' }) {
   const confirm = useConfirm()
   const titleRef=useRef(null)
   const addPin = useStore((state) => state.addPin)
@@ -39,7 +39,7 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
   const now = new Date()
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
   const [locationName, setLocationName] = useState(pin?.locationName || plannedStop?.locationName || '')
-  const [type, setType] = useState(pin?.type || plannedStop?.type || 'note')
+  const [type, setType] = useState(pin?.type || plannedStop?.type || initialType)
   const [isLocating, setIsLocating] = useState(false)
   const [showPicker, setShowPicker] = useState(false)
   const [loadingRoute, setLoadingRoute] = useState(false)
