@@ -38,15 +38,15 @@ export default function Profile() {
   const tab = [...personalTabs,...tabs].find(label => label.toLowerCase().replaceAll(' ', '-') === params.get('tab')) || 'Published'
   const setTab = label => setParams({ tab: label.toLowerCase().replaceAll(' ', '-') })
   return (
-    <main className="page-shell">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <main className="page-shell profile-page">
+      <div className="travel-heading">
         <h1>Your profile</h1>
         <div className="flex flex-wrap gap-2">
           {manage && <button className="action" onClick={manage}>Manage account</button>}
           <button className="action" onClick={signOut}>Sign out</button>
         </div>
       </div>
-      <section className="my-6 rounded-md bg-surface-container-low p-5">
+      <section className="profile-intro my-6">
         <ProfileHeader person={person?.id===user.id?{...user,...person}:user} avatar={user.avatarUrl}/>
         {tab !== 'Contributions' && <button type="button" className="mt-2 text-sm font-semibold text-primary underline underline-offset-4" onClick={() => setTab('Contributions')}>{user.treditScore} Tredit Score · View contributions{unreadHelpful > 0 && ` (${unreadHelpful} new)`}</button>}
 
@@ -55,7 +55,7 @@ export default function Profile() {
         </div>
       </section>
 
-      <div role="group" aria-label="Profile sections" className="flex gap-2 mb-6 border-b border-outline-variant/40 pb-4 overflow-x-auto sm:flex-wrap">
+      <div role="group" aria-label="Profile sections" className="travel-tabs flex gap-2 mb-6 border-b border-outline-variant/40 pb-4 overflow-x-auto sm:flex-wrap">
         {tabs.map((label) => (
           <button
             key={label}

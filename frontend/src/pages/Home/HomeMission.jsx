@@ -33,9 +33,9 @@ export default function HomeMission({ activeTrip }) {
   ]
 
   return (
-    <section id="how-tredit-works" aria-labelledby="mission-heading" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-14 pt-4 sm:pb-20">
+    <section id="how-tredit-works" aria-labelledby="mission-heading" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-14 sm:py-20">
       <div className="grid items-end gap-4 pb-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12" data-home-reveal>
-        <h2 id="mission-heading" className="max-w-[16ch] font-display text-3xl font-extrabold leading-tight tracking-[-0.03em] text-on-surface sm:text-4xl lg:text-5xl">
+        <h2 id="mission-heading" className="max-w-[17ch] font-display text-3xl font-extrabold leading-tight tracking-[-0.03em] text-on-surface sm:text-4xl lg:text-5xl">
           Every journey can help the next.
         </h2>
         <p className="max-w-xl text-base leading-relaxed text-on-surface-variant">
@@ -49,7 +49,7 @@ export default function HomeMission({ activeTrip }) {
         {steps.map((step, index) => (
           <li key={step.title} className={`flex flex-col gap-3 py-6 ${index > 0 ? 'md:pl-6' : ''} ${index < steps.length - 1 ? 'md:pr-6' : ''}`}>
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <step.Icon size={23} strokeWidth={1.8} aria-hidden="true" />
               </span>
               <h3 className="font-display text-lg font-bold text-on-surface">{step.title}</h3>
@@ -63,7 +63,7 @@ export default function HomeMission({ activeTrip }) {
         ))}
       </ol>
 
-      <div className="mt-8 grid gap-7 rounded-2xl bg-primary px-6 py-7 text-white sm:p-9 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center md:gap-12" data-home-reveal>
+      <div className="mt-8 grid gap-7 mission-tips bg-primary px-6 py-7 text-white sm:p-9 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center md:gap-12" data-home-reveal>
         <div>
           <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.025em] sm:text-3xl">
             Small tips make a difference.
@@ -74,7 +74,7 @@ export default function HomeMission({ activeTrip }) {
             which advice other travellers find valuable.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link to="/explore?view=tips" className="inline-flex items-center gap-2 rounded-md bg-[#ffffff] px-4 py-3 text-sm font-bold text-[#0040a1] transition-colors hover:bg-primary-fixed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            <Link to="/explore?view=tips" className="inline-flex items-center gap-2 rounded-full bg-[#ffffff] px-4 py-3 text-sm font-bold text-[#163e30] transition-colors hover:bg-primary-fixed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
               Find travel tips <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link to="/explore/map" className="inline-flex rounded-sm px-2 py-3 text-sm font-semibold text-white underline underline-offset-4">Find spots on the map</Link>

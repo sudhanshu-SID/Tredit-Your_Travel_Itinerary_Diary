@@ -1,11 +1,12 @@
 import { destinationPhoto } from '../../utils/destinationPhoto'
 import MediaImage from '../../components/common/MediaImage'
 import { useEffect, useRef, useState } from 'react'
-import { Search, ArrowRight, ArrowDown, Plane, Leaf, Camera, Footprints, MapPin } from 'lucide-react'
+import { Search, ArrowRight, ArrowDown, Plane, Leaf, Camera, Footprints, MapPin, ArrowUpRight, Heart } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import TripCard from '../../components/common/TripCard'
 import gsap from 'gsap'
 import { Link, useNavigate } from 'react-router-dom'
+import './home.css'
 import HomeMission from './HomeMission'
 
 const postcards = [
@@ -61,21 +62,36 @@ export default function HomePage() {
 
   return (
     <>
-      <main className="pb-32" ref={contentRef}>
+      <main className="home-page" ref={contentRef}>
         <section ref={heroRef} className="travel-hero">
-          <div className="hero-copy">
-            <p data-hero-reveal className="mb-5 flex items-center gap-2 text-sm font-bold text-primary"><MapPin size={17}/> Your travel diary</p>
-            <h1 data-hero-reveal>Make a trip<br/><em>your own.</em></h1>
-            <p data-hero-reveal className="my-6 max-w-md text-lg leading-relaxed text-on-surface-variant">
-              Plan your days, pin the places you love and share a little local knowledge with the next traveller.
-            </p>
+          <div className="hero-stage">
+            <div className="hero-copy">
+              <h1 data-hero-reveal>Travel lightly.<br/><em>Leave a story.</em></h1>
+              <p data-hero-reveal>
+                Keep your own travel diary. Share a refill stop or a local bus route to help fellow travellers explore with care.
+              </p>
+              <div className="hero-actions" data-hero-reveal>
+                <Link to="/trip">{activeTrip ? 'Continue my diary' : 'Start my diary'} <ArrowUpRight size={19}/></Link>
+                <a href="#how-tredit-works">How Tredit works <ArrowDown size={16}/></a>
+              </div>
+            </div>
+            <div className="postcards" data-hero-media>
+              {postcards.slice(0,3).map(([slug,city,country])=><Link key={slug} to={'/destination/'+slug} className="postcard">
+                <img src={destinationPhoto(city)} alt="" loading="eager"/>
+                <span>{city}<small>{country}</small></span>
+              </Link>)}
+              <svg className="flight-path" viewBox="0 0 220 90" aria-hidden="true"><path d="M3 78C35 22 91 65 99 31C106 -12 48 13 74 44S165 70 213 9" fill="none" stroke="currentColor" strokeWidth="2.3" strokeDasharray="6 6"/></svg>
+              <Plane className="flight-plane" fill="currentColor" aria-hidden="true"/>
+            </div>
+          </div>
+          <div className="hero-base">
             <form
               data-hero-reveal
               onSubmit={(event) => {
                 event.preventDefault()
                 navigate('/explore?view=destinations&q=' + encodeURIComponent(query))
               }}
-              className="home-search flex items-center gap-1 rounded-2xl border border-outline-variant/60 bg-white p-1.5 shadow-sm"
+              className="home-search flex items-center gap-1 rounded-full bg-white p-1"
             >
               <div className="flex-grow min-w-0 flex items-center gap-2 px-2 sm:px-4">
                 <Search size={20} className="shrink-0 text-primary" />
@@ -88,24 +104,12 @@ export default function HomePage() {
                   type="text"
                 />
               </div>
-              <button className="bg-primary hover:bg-primary-container text-white px-4 sm:px-7 py-3.5 rounded-xl font-bold transition-all active:scale-95 whitespace-nowrap">
+              <button className="bg-primary hover:bg-primary-container text-white px-4 sm:px-6 py-3 rounded-full font-bold transition-all active:scale-95 whitespace-nowrap">
                 Explore
               </button>
             </form>
-            <div data-hero-reveal className="mt-5 flex flex-wrap items-center gap-3 sm:gap-5">
-              <Link to="/plan/new" className="action">Start planning</Link>
-              <a href="#how-tredit-works" className="inline-flex items-center gap-2 rounded-sm px-2 py-3 font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-                How Tredit works <ArrowDown size={17} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-          <div className="postcards" data-hero-media>
-            {postcards.slice(0,3).map(([slug,city,country])=><Link key={slug} to={'/destination/'+slug} className="postcard">
-              <img src={destinationPhoto(city)} alt="" loading="eager"/>
-              <span>{city}<small>{country}</small></span>
-            </Link>)}
-            <svg className="flight-path" viewBox="0 0 220 90" aria-hidden="true"><path d="M3 78C35 22 91 65 99 31C106 -12 48 13 74 44S165 70 213 9" fill="none" stroke="currentColor" strokeWidth="2.3" strokeDasharray="6 6"/></svg>
-            <Plane className="flight-plane" fill="currentColor" aria-hidden="true"/>
+            <Link to="/plan/new" className="plan-link">Start planning <ArrowRight size={16}/></Link>
+            <a href="/photo-credits.html#ladakh" className="hero-credit"><MapPin size={16}/>Zanskar, Ladakh</a>
           </div>
         </section>
         <section className="care-strip" aria-label="Responsible travel tips">
@@ -116,8 +120,8 @@ export default function HomePage() {
         </section>
         <HomeMission activeTrip={activeTrip} />
 
-        <section className="mx-auto grid max-w-6xl gap-4 px-6 sm:grid-cols-[2fr_1fr]">
-          <Link to="/trip" className="card-elevated p-6">
+        <section className="home-tools mx-auto grid max-w-6xl px-6 md:grid-cols-3">
+          <Link to="/trip">
             <h2 className="text-2xl">{activeTrip?.title || 'Start a travel diary'}</h2>
             <p className="mt-2 text-on-surface-variant">
               {activeTrip
@@ -126,20 +130,20 @@ export default function HomePage() {
             </p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white">{activeTrip ? 'Continue diary' : 'Start diary'} <ArrowRight size={16}/></span>
           </Link>
-          <Link to="/profile?tab=contributions" className="rounded-lg bg-primary p-6 text-white">
+          <Link to="/profile?tab=contributions">
             <h2 className="text-2xl">Tredit Score</h2>
             <p className="mt-2"><span className="font-bold">{user.treditScore}</span> helpful votes on your tips and spots</p>
-            <p className="mt-2 text-sm font-semibold text-primary-fixed">{unreadHelpful > 0 ? `${unreadHelpful} new helpful ${unreadHelpful === 1 ? 'vote' : 'votes'}` : 'View contribution history'} <ArrowRight size={14} className="inline" aria-hidden="true" /></p>
+            <p className="mt-2 text-sm font-semibold text-primary">{unreadHelpful > 0 ? `${unreadHelpful} new helpful ${unreadHelpful === 1 ? 'vote' : 'votes'}` : 'View contribution history'} <ArrowRight size={14} className="inline" aria-hidden="true" /></p>
           </Link>
-          <Link to="/plan/new" className="card-elevated p-6 sm:col-span-2">
+          <Link to="/plan/new">
             <h2 className="text-2xl">Plan your next trip</h2>
             <p className="mt-2 text-on-surface-variant">Choose your travel dates and build a day-by-day itinerary before departure.</p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white">Build itinerary <ArrowRight size={16}/></span>
           </Link>
         </section>
         {/* Dynamic Destinations (Bento Grid) */}
-        <section className="px-6 py-12 max-w-6xl mx-auto">
-          <div className="flex justify-between items-end mb-10 stagger-fade-in">
+        <section className="destinations px-6 py-16 max-w-6xl mx-auto">
+          <div className="flex justify-between items-end gap-4 flex-wrap mb-7 stagger-fade-in">
             <div>
               <h2 className="font-headline text-3xl font-extrabold text-on-surface tracking-tight mb-2">
                 Destinations
@@ -156,11 +160,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 stagger-fade-in">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 stagger-fade-in">
             {postcards.slice().reverse().map(([slug,city,country],i)=>(
-              <Link key={slug} to={'/destination/'+slug} className={'relative group overflow-hidden rounded-2xl '+(i===0?'col-span-2 h-60 md:row-span-2 md:h-full':'h-52')}>
+              <Link key={slug} to={'/destination/'+slug} className={'relative group overflow-hidden rounded-sm '+(i===0?'col-span-2 h-60 md:row-span-2 md:h-full':'h-52')}>
                 <MediaImage alt="" src={destinationPhoto(city)} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
-                <div className="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/80 via-transparent to-transparent p-5 text-white">
+                <div className="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/80 via-transparent to-transparent p-3 sm:p-5 text-white">
                   <div><p className="text-xs font-semibold">{country}</p><h3 className="text-2xl">{city}</h3></div><ArrowRight/>
                 </div>
               </Link>
@@ -168,29 +172,16 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Structured Modern Recent Activity */}
-        <section className="px-6 mb-20 max-w-6xl mx-auto stagger-fade-in">
-          <div className="bg-surface-container-low border border-outline-variant/20 rounded-[2.5rem] p-6 md:p-10 shadow-ambient">
-            <div className="flex items-center justify-between mb-10">
-              <div>
-                <h2 className="font-headline text-3xl font-extrabold text-on-surface mb-2">
-                  Community Diaries
-                </h2>
-                <p className="text-on-surface-variant font-medium text-sm">
-                  Trips and tips shared by fellow travellers
-                </p>
-              </div>
-              <Link to="/explore" className="text-primary">
-                Explore diaries
-              </Link>
+        <section className="community" aria-labelledby="community-heading">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="community-heading">
+              <h2 id="community-heading">Community Diaries</h2>
+              <p>See the places fellow travellers loved and the tips they brought home.</p>
+              <Link to="/explore">Explore diaries <ArrowUpRight size={18}/></Link>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {publishedTrips.map((trip) => (
-                <TripCard key={trip.id} trip={trip} />
-              ))}
+            <div className="diary-grid">
+              {publishedTrips.map(trip => <TripCard key={trip.id} trip={trip} featured />)}
             </div>
-
             {!publishedTrips.length && (
               <p>
                 No published diaries yet. Share a trip from My trips to contribute the first one.
@@ -199,6 +190,9 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+      <footer className="home-footer">
+        <p>made with love <Heart size={15} fill="currentColor" aria-hidden="true"/> <span>~A fellow traveller SID</span></p>
+      </footer>
     </>
   )
 }

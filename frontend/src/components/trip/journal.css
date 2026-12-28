@@ -3,7 +3,6 @@
   --ink: #29251f;
   --muted: #696358;
   --rule: #d8d1c5;
-  background: var(--page);
 }
 .dark .app-content:has(.journal-book) {
   --page: #1b2023;
@@ -167,9 +166,9 @@
 .journal-detail > header { text-align: center; }
 .journal-detail > header p { justify-content: center; }
 .journal-detail > :not(.journal-stream) { max-width: 44rem; margin-inline: auto; }
-.journal-start h1 { font: 400 2.8rem/1.1 Georgia,serif; letter-spacing: -.04em; }
+.journal-start h1 { font: 670 clamp(2.65rem,6vw,4rem)/1 "DM Sans",sans-serif; letter-spacing: -.06em; }
 .journal-start form.journal-panel { background: transparent; border: none; box-shadow: none; padding-inline: 0; }
-.journal-start form button { background: var(--ink); color: var(--page); border-radius: 2rem; box-shadow: none; padding: 1rem; }
+.journal-start form button { background: #205344; color: white; border-radius: 2rem; box-shadow: none; padding: 1rem; }
 .journal-start input { border-color: var(--rule); }
 @media (max-width: 720px) {
   .journal-toolbar { flex-direction: column; gap: .75rem; }

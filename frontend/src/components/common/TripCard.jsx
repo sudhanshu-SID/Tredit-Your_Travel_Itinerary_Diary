@@ -4,7 +4,7 @@ import MediaImage from './MediaImage'
 import { pinPhotoUrl, stopPhotoUrl } from '../../utils/pinPhotoUrl'
 import { destinationPhoto } from '../../utils/destinationPhoto'
 
-export default function TripCard({ trip, compact = false }) {
+export default function TripCard({ trip, compact = false, featured = false }) {
   const published = trip.visibility === 'published'
   const plan = trip.status === 'draft'
   const count = plan
@@ -17,11 +17,11 @@ export default function TripCard({ trip, compact = false }) {
   const profile = trip.authorHandle ? '@'+trip.authorHandle : trip.createdByUserId
   const name = <>By {trip.author}{trip.authorHandle && <small>@{trip.authorHandle}</small>}</>
   return (
-    <article className={'journey-card'+(compact?' journey-compact':'')}>
+    <article className={'journey-card'+(compact?' journey-compact':featured?' journey-featured':'')}>
       <Link to={'/trip/'+trip.id} className="journey-main">
         <div className="journey-cover">
           <MediaImage src={cover} alt="" sizes={compact?'96px':'(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'} className="h-full w-full object-cover" fallbackClassName="journey-placeholder" />
-          {!compact && <span className="journey-privacy">
+          {!compact && !featured && <span className="journey-privacy">
             {published?<Globe2 size={13}/>:<LockKeyhole size={13}/>}
             {published?'Public':'Private'}
           </span>}
@@ -34,6 +34,7 @@ export default function TripCard({ trip, compact = false }) {
             {days>0 && <span>{days} {days===1?'day':'days'}</span>}
             {count>0 && !compact && <span><Route size={15}/>{count} {count===1?'stop':'stops'}</span>}
           </div>
+          {featured && <span className="journey-read">Read diary <ArrowUpRight size={16}/></span>}
         </div>
       </Link>
       {!compact && published && trip.author && <footer>

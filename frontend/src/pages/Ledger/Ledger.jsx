@@ -1,7 +1,8 @@
+import { destinationPhoto } from '../../utils/destinationPhoto'
 import MediaImage from '../../components/common/MediaImage'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useEffect, useRef } from 'react'
-import { Activity, TrendingUp, Compass, Award } from 'lucide-react'
+import { Compass, ArrowUpRight } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import gsap from 'gsap'
 import { useDiaryPage } from '../../utils/useDiaryPage'
@@ -46,113 +47,71 @@ export default function Ledger() {
   }, [activeTab])
 
   return (
-    <div className="bg-surface text-on-surface font-body min-h-[100dvh] pb-32">
-      {/* Background Gradient */}
-      <div className="fixed top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none -z-10"></div>
-
-      {/* Header */}
-      <header className="sticky top-0 w-full z-50 bg-white/70 backdrop-blur-2xl border-b border-outline-variant/10 px-6 h-20 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <div className="bg-gradient-primary p-2 rounded-xl text-white shadow-lg shadow-primary/30">
-            <TrendingUp size={20} strokeWidth={2.5} />
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tighter text-on-surface">My trips</h1>
-        </div>
-      </header>
-
-      <main className="pt-8 pb-32 space-y-12 max-w-2xl mx-auto px-6">
-        {/* Header Section */}
-        <section
-          ref={headerRef}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6"
-        >
-          <div>
-            <h2 className="text-4xl font-extrabold font-headline tracking-tight">Trip History</h2>
-          </div>
-
-          <div className="p-1.5 bg-surface-container-low border border-outline-variant/20 rounded-full flex gap-1 shadow-inner w-fit">
+    <div className="ledger-page">
+      <main className="pb-32 space-y-8 max-w-4xl mx-auto px-5 sm:px-6">
+        <header ref={headerRef} className="travel-heading">
+          <h1>My trips</h1>
+          <div className="flex gap-1 rounded-full bg-surface-container p-1">
             <button
               onClick={() => setActiveTab('past')}
-              className={`px-6 py-2 rounded-full text-sm font-bold transition-all ${activeTab === 'past' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
+              aria-pressed={activeTab === 'past'}
+              className={`px-6 min-h-11 py-2 rounded-full text-sm font-bold transition-all ${activeTab === 'past' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
               Past
             </button>
             <button
               onClick={() => setActiveTab('future')}
-              className={`px-6 py-2 rounded-full text-sm font-bold transition-all ${activeTab === 'future' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
+              aria-pressed={activeTab === 'future'}
+              className={`px-6 min-h-11 py-2 rounded-full text-sm font-bold transition-all ${activeTab === 'future' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
               Future
             </button>
           </div>
-        </section>
-
-        {/* Global Impact Card */}
-        <section className="stagger-card">
-          <div className="bg-gradient-to-br from-primary to-primary-container text-white rounded-[2.5rem] p-8 shadow-xl shadow-primary/20 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-6 opacity-20 transform translate-x-4 -translate-y-4">
-              <Award size={120} strokeWidth={1} />
-            </div>
-
-            <div className="relative z-10">
-              <p className="text-white/80 text-sm font-bold uppercase tracking-widest mb-1">
-                Tredit Score
-              </p>
-              <h3 className="text-6xl font-black mb-6">{user.treditScore}</h3>
-              <Link to="/profile?tab=contributions" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-white underline underline-offset-4">View contribution history</Link>
-
-              <div className="grid grid-cols-2 gap-4 border-t border-white/20 pt-6">
-                <div>
-                  <p className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-1">
-                    Total Trips
-                  </p>
-                  <p className="text-2xl font-bold">{pastTrips.length}</p>
-                </div>
-                <div>
-                  <p className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-1">
-                    Published diaries
-                  </p>
-                  <p className="text-2xl font-bold">
-                    {pastTrips.filter((t) => t.visibility === 'published').length}
-                  </p>
-                </div>
-              </div>
-            </div>
+        </header>
+        <section className="trip-stats stagger-card">
+          <div>
+            <h2>Trip History</h2>
+            <Link to="/profile?tab=contributions">View contribution history <ArrowUpRight size={16}/></Link>
           </div>
+          <dl>
+            <div><dt>Tredit Score</dt><dd>{user.treditScore}</dd></div>
+            <div><dt>Total Trips</dt><dd>{pastTrips.length}</dd></div>
+            <div><dt>Published diaries</dt><dd>{pastTrips.filter(t => t.visibility === 'published').length}</dd></div>
+          </dl>
         </section>
 
         {/* List Section */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <h3 className="text-lg font-bold font-headline flex items-center gap-2">
-              <Activity size={20} className="text-primary" />
+            <h3 className="text-2xl tracking-tight">
               {activeTab === 'past' ? 'Completed Journeys' : 'Upcoming Plans'}
             </h3>
-            <Link to="/plan/new" className="action">Plan a trip</Link>
+            <Link to="/plan/new" className="action action-primary">Plan a trip</Link>
           </div>
 
           {displayTrips.length > 0 ? (
-            <div className="space-y-4">
+            <div className="divide-y divide-outline-variant/50 border-y border-outline-variant/50">
               {displayTrips.map((trip) => (
                 <Link
                   to={`/trip/${trip.id}`}
                   key={trip.id}
-                  className="stagger-card group bg-white p-4 rounded-xl flex items-center gap-3 hover:shadow-ambient transition-all border border-outline-variant/10 cursor-pointer hover:border-primary/20 hover:-translate-y-1"
+                  className="stagger-card group flex items-center gap-3 sm:gap-6 py-5 hover:bg-surface-container-low"
                 >
-                  <div className="w-20 h-20 shrink-0 rounded-2xl overflow-hidden bg-surface-container relative">
+                  <div className="w-20 h-24 sm:w-36 sm:h-28 shrink-0 rounded-sm overflow-hidden bg-surface-container relative">
                     <MediaImage
                       alt="" sizes="80px"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                      src={trip.coverImage||(trip.coverPin?pinPhotoUrl(trip.coverPin,true):trip.coverStop?stopPhotoUrl(trip.coverStop,true):undefined)}
+                      src={trip.coverImage||(trip.coverPin?pinPhotoUrl(trip.coverPin,true):trip.coverStop?stopPhotoUrl(trip.coverStop,true):undefined)||destinationPhoto(trip.destination)}
                     />
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                   </div>
 
                   <div className="flex-grow min-w-0">
-                    <h4 className="font-bold text-base text-on-surface truncate pr-4">
+                    <h4 className="font-bold text-lg sm:text-2xl text-on-surface break-words">
                       {trip.title}
                     </h4>
-                    <p className="text-xs font-medium text-on-surface-variant mt-1 flex items-center gap-1.5">
-                      <Compass size={12} className="text-primary" />
+                    <p className="text-sm font-medium text-on-surface-variant mt-1 [overflow-wrap:anywhere]">
+                      <Compass size={14} className="inline text-primary" />{' '}
                       {trip.destination} · {trip.status === 'draft' ? (trip.summary?trip.stopCount:trip.plannedStops?.length || 0) + ' planned stops' : (trip.summary?trip.pinCount:trip.pins.length) + ' pins'}
                     </p>
                     {trip.status === 'draft' && <p className="mt-2 text-xs text-on-surface-variant">{planSummary(trip)}</p>}

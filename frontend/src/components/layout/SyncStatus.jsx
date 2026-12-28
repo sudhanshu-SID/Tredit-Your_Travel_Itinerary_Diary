@@ -1,3 +1,4 @@
+import { CloudCheck } from 'lucide-react'
 import { useConfirm } from '../common/confirmContext'
 import { useStore } from '../../store/useStore'
 import { useAuthActions } from './authActions'
@@ -22,9 +23,11 @@ export default function SyncStatus() {
     if (state.syncStatus === 'saved' && !state.spotQueue.length) useStore.setState({notice:'Your diary is up to date.'})
   }
   const attention = ['conflict', 'failed', 'offline'].includes(syncStatus)
+  const synced = syncStatus === 'saved' && !pendingCount && !spotQueue.length && !storageNotice && !blocked && !syncError
   return (
-    <details className="fixed left-3 bottom-24 lg:left-32 lg:bottom-6 z-[1000] max-w-[min(22rem,80vw)] max-h-[65dvh] overflow-y-auto rounded-xl border border-outline-variant/40 bg-surface text-on-surface shadow-lg">
+    <details data-synced={synced} className="fixed left-3 bottom-24 lg:left-32 lg:bottom-6 z-[1000] max-w-[min(22rem,80vw)] max-h-[65dvh] overflow-y-auto rounded-xl border border-outline-variant/40 bg-surface text-on-surface shadow-lg">
       <summary className="cursor-pointer px-3 py-2 text-xs font-semibold" >
+        {synced && <CloudCheck size={18} aria-hidden="true" />}
         <span role="status" className={attention ? 'text-secondary' : 'text-primary'}>{labels[syncStatus]}</span>
         {pendingCount > 0 && <span className="ml-2">{pendingCount} pending</span>}{spotQueue.length > 0 && <span className="ml-2">{spotQueue.length} map {spotQueue.length === 1 ? 'spot' : 'spots'} saved</span>}
         {storageNotice && <span className="ml-2 text-secondary">Storage low</span>}

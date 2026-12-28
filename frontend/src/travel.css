@@ -1,0 +1,147 @@
+/* A healthy sync belongs in the masthead. Warnings stay in reach while scrolling. */
+body:has(.site-masthead) details[data-synced=true] {
+  position:absolute;
+  z-index:1002;
+  inset:1.125rem auto auto 50%;
+  transform:translateX(-50%);
+  border-radius:1rem;
+}
+body:has(.site-masthead) details[data-synced=true]:not([open]) {
+  background:none;
+  border-color:transparent;
+  box-shadow:none;
+}
+details[data-synced=true] summary {
+  display:flex;
+  gap:.45rem;
+  align-items:center;
+  min-height:44px;
+  justify-content:center;
+}
+details[data-synced=true] summary::-webkit-details-marker { display:none; }
+body:has(.travel-hero) details[data-synced=true]:not([open]) :is(summary,span) { color:white; }
+@media(min-width:1024px) {
+  body:has(.site-masthead) details[data-synced=true] { left:calc(50% + 3.5rem); }
+}
+@media(max-width:639px) {
+  body:has(.site-masthead) details[data-synced=true] { top:.625rem; }
+}
+@media(max-width:799px) {
+  body:has(.site-masthead) details[data-synced=true]:not([open]) span {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+  body:has(.site-masthead) details[data-synced=true][open] { width:18rem; }
+}
+.travel-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:1.25rem;
+  padding-top:clamp(1.75rem,4.5vw,4.5rem);
+}
+.app-content .travel-heading h1 {
+  font-size:clamp(2.8rem,6vw,5.2rem);
+  font-weight:670;
+  letter-spacing:-.065em;
+  line-height:1;
+}
+.travel-heading p { max-width:42ch; }
+.travel-tabs > :is(button,a) { border-radius:2rem; min-height:44px; }
+.explore-page select,.journal-start input { border:1px solid #82958a; border-radius:.6rem; }
+.explore-page [aria-label="Diary categories"] button { min-height:44px; }
+.explore-page input[type=search] { background:transparent; padding-inline:.25rem; }
+.profile-page.page-shell { padding-top:0; }
+.profile-intro,.trip-stats {
+  background:
+    linear-gradient(110deg,#143a2e 16%,#193b2ec9 64%,#112d2499),
+    #183b33 url('./pages/Home/zanskar.avif') center 54% / cover;
+  color:#fff9ed;
+  padding:clamp(1.25rem,3vw,2.25rem);
+}
+.profile-intro header :is(.text-primary,dt),.profile-intro > button.text-primary { color:#ffe1ab; }
+.profile-intro header > :first-child { outline:1px solid #fff8; outline-offset:4px; }
+.profile-intro h2 { font-size:clamp(1.65rem,4vw,2.4rem); letter-spacing:-.045em; }
+.profile-intro dd { font-size:1.55rem; }
+.profile-intro .action { background:#102d24bd; color:#fff9ed; border:1px solid #fffa; }
+.profile-intro .action:is(:hover,[aria-pressed=true]) { background:#fff9ed; color:#143a2e; }
+.trip-stats { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5rem; }
+.trip-stats h2 { font-size:2rem; letter-spacing:-.05em; }
+.trip-stats a { display:flex; align-items:center; gap:.5rem; min-height:44px; color:#ffe1ab; font-size:.9rem; font-weight:600; }
+.trip-stats a:hover { text-decoration:underline; }
+.trip-stats dl { display:flex; justify-content:space-between; gap:clamp(.8rem,3vw,2.5rem); }
+.trip-stats dl div { display:flex; flex-direction:column-reverse; justify-content:end; }
+.trip-stats dt { font-size:.84rem; }
+.trip-stats dd { font-size:2.4rem; font-weight:600; letter-spacing:-.06em; }
+.app-content .trip-stats a:focus-visible,.app-content .profile-intro button:focus-visible { outline-color:#ffe1ab; }
+
+/* Match the retreat grid, with an independent link for the traveller. */
+.diary-grid {
+  --divider:#73877866;
+  --gutter:clamp(1rem,2.25vw,2rem);
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  border-top:1px solid var(--divider);
+}
+.diary-grid .journey-featured {
+  position:relative;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--divider);
+  border-radius:0;
+  box-shadow:none;
+  padding:var(--gutter) 0;
+  min-height:20rem;
+}
+.journey-featured .journey-cover {
+  position:absolute; right:0; inset-block:var(--gutter);
+  width:46%; aspect-ratio:auto; border-radius:0;
+}
+.journey-featured .journey-copy { width:49%; padding:0; gap:.85rem; }
+.journey-featured .journey-destination { font-size:.85rem; }
+.journey-featured .journey-destination svg:last-child { display:none; }
+.journey-featured .journey-copy h3 { font-size:clamp(1.4rem,2.15vw,2rem); letter-spacing:-.045em; line-height:1.12; -webkit-line-clamp:3; }
+.journey-featured .journey-meta { font-size:.8rem; gap:.6rem; }
+.diary-grid .journey-featured footer { margin:0; border:0; width:49%; padding:1rem 0 0; }
+.diary-grid .journey-featured footer a { display:flex; flex-direction:column; justify-content:center; min-height:44px; }
+.journey-read {
+  display:flex; align-items:center; justify-content:space-between;
+  border-radius:2rem; min-height:44px; padding:.5rem 1rem;
+  background:#205344; color:white; font-size:.86rem; font-weight:600;
+}
+.community .journey-read { background:#21493d; }
+.journey-main:is(:hover,:focus-visible) .journey-read { background:#ffda94; color:#112f28; }
+.community .journey-destination { color:#ffda94; }
+.community .journey-card :is(.journey-meta,small) { color:#c6d4c8; }
+
+@media(min-width:961px) {
+  .diary-grid .journey-featured:nth-child(odd) { padding-right:var(--gutter); border-right:1px solid var(--divider); }
+  .journey-featured:nth-child(odd) .journey-cover { right:var(--gutter); }
+  .diary-grid .journey-featured:nth-child(even) { padding-left:var(--gutter); }
+  .journey-featured .journey-cover { width:calc(46% - var(--gutter) / 2); }
+}
+@media(max-width:960px) {
+  .diary-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:639px) {
+  .travel-heading { gap:1rem; }
+  .travel-tabs > :is(button,a) { padding-inline:.85rem; }
+  .explore-page [aria-label="Diary categories"] button { padding-inline:.7rem; }
+  .explore-page .travel-tabs { display:grid; grid-template-columns:1fr 1fr; text-align:center; }
+  .explore-page .travel-tabs a { grid-column:1/-1; }
+  .profile-intro .action { padding-inline:.75rem; font-size:.83rem; }
+  .profile-intro header { gap:1rem; }
+  .profile-intro header > :first-child { width:3.75rem; height:3.75rem; }
+  .trip-stats dl { width:100%; border-top:1px solid #fff5; padding-top:.75rem; }
+  .trip-stats dt { font-size:.75rem; }
+  .trip-stats dd { font-size:1.9rem; }
+  .diary-grid .journey-featured { min-height:16rem; }
+  .journey-featured .journey-copy,.diary-grid .journey-featured footer { width:54%; }
+  .journey-featured .journey-cover { width:41%; }
+  .journey-featured .journey-meta { gap:.35rem .75rem; }
+  .diary-grid .journey-featured footer > span { display:none; }
+}

@@ -226,7 +226,7 @@ function StartDiary() {
 
     return (
       <main className="journal-page journal-book journal-start font-body min-h-[100dvh] pb-24 flex flex-col">
-        <nav className="p-6 flex items-center">
+        <nav className="pt-5 px-5 flex items-center">
           <Link
             to="/"
             aria-label="Back to Home"
@@ -236,15 +236,11 @@ function StartDiary() {
           </Link>
         </nav>
 
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-          <div className="w-16 h-16 bg-primary/10 rounded-[2rem] flex items-center justify-center mb-4 rotate-3 shadow-sm border border-primary/20">
-            <MapIcon size={40} className="text-primary -rotate-3" />
-          </div>
-
+        <div className="flex flex-col items-center px-5 pb-8 text-center max-w-lg mx-auto w-full">
           <h1 className="text-4xl font-display font-black tracking-tight mb-4">
             Ready to hit the road?
           </h1>
-          <p className="text-on-surface-variant font-serif text-lg leading-relaxed mb-6">
+          <p className="text-on-surface-variant text-base leading-relaxed mb-5">
             Keep a private diary of places you visit and tips for the next traveller.
           </p>
 
