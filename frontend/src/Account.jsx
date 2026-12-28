@@ -140,7 +140,7 @@ function Session({ children, onUseOffline }) {
           </ul>
         </section>
         <div className="mx-auto flex w-full min-w-0 justify-center overflow-x-auto">
-          <SignIn routing="hash" oauthFlow="popup" />
+          <SignIn routing="hash" oauthFlow="popup" withSignUp />
         </div>
       </main>
     )
