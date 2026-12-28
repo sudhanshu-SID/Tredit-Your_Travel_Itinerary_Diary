@@ -3,6 +3,8 @@
   "backend": {},
   "routes": {
     "/": { "to": "/index.html" },
+    "/.well-known/assetlinks.json": { "to": "/android-links.json" },
+    "/about": { "to": "/index.html" },
     "/explore": { "to": "/index.html" },
     "/explore/map": { "to": "/index.html" },
     "/traveller/:id": { "to": "/index.html" },

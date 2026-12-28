@@ -39,7 +39,9 @@ self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || (!photos.has(url.href) && url.origin !== self.location.origin) || isApi(url.pathname)) return
-  if (request.mode === 'navigate' && url.pathname !== '/photo-credits.html') {
+  // Never return the HTML shell for downloadable Android or manifest resources.
+  if (['/Tredit-preview.apk', '/.well-known/assetlinks.json', '/android-links.json'].includes(url.pathname)) return
+  if (request.mode === 'navigate' && !['/photo-credits.html', '/manifest.json'].includes(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName)
       try {

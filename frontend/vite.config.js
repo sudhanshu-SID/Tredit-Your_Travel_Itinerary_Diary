@@ -7,6 +7,7 @@ function offlineShell() {
   const photos = JSON.parse(readFileSync(new URL('./src/utils/destinationPhotos.json', import.meta.url)))
   const featured = ['goa','manali','rishikesh','ladakh','jaipur','kerala','kyoto','agra','paris']
   const shellAssets = ['/', '/favicon.svg', '/terrain.svg', '/photo-credits.html',
+    '/manifest.json', '/travel/icon-180.png', '/travel/icon-192.png', '/travel/icon-512.png',
     '/travel/dm-sans.woff2', '/travel/fraunces.woff2']
   const source = readFileSync(new URL('./offline-worker.js', import.meta.url), 'utf8')
   const worker = config => 'self.TREDIT_BUILD = ' + JSON.stringify({...config, photos: Object.values(photos), featured: featured.map(name => photos[name])}) + ';\n' + source

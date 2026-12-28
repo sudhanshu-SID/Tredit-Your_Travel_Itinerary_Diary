@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Tredit Travel Diary",
+  "short_name": "Tredit",
+  "description": "Keep a private travel diary, plan trips and share helpful tips with fellow travellers.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f5ed",
+  "theme_color": "#103b30",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    { "src": "/travel/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/travel/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/travel/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Open diary", "url": "/trip" },
+    { "name": "Community map", "url": "/explore/map" }
+  ]
+}

@@ -1,0 +1,7 @@
+<resources>
+    <color name="forest">#103b30</color>
+    <string name="asset_statements" translatable="false">[{
+        \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+        \"target\": {\"namespace\": \"web\", \"site\": \"https://preview-gly2--tredit.amplify.app\"}
+    }]</string>
+</resources>

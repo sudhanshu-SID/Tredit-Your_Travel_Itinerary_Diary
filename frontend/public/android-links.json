@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.tredit.preview",
+      "sha256_cert_fingerprints": [
+        "33:B6:DC:DB:3D:E8:43:67:2C:2D:73:01:E3:49:C9:D9:41:48:AA:CA:0B:0D:37:58:BE:61:00:68:AE:03:97:C2"
+      ]
+    }
+  }
+]

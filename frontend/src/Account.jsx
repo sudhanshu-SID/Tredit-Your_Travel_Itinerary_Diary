@@ -138,6 +138,7 @@ function Session({ children, onUseOffline }) {
             <li className="flex items-center gap-3"><Camera size={19} className="shrink-0 text-primary" aria-hidden="true" /> Save places, photos and notes as you travel.</li>
             <li className="flex items-center gap-3"><HandHeart size={19} className="shrink-0 text-primary" aria-hidden="true" /> Share useful tips when you are ready.</li>
           </ul>
+          <a href="/about" className="inline-flex min-h-11 items-center text-primary font-semibold underline underline-offset-4">About us</a>
         </section>
         <div className="mx-auto flex w-full min-w-0 justify-center overflow-x-auto">
           <SignIn routing="hash" oauthFlow="popup" withSignUp />

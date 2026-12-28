@@ -29,7 +29,7 @@ function MapEvents({ center, onViewport, picking, onPick }) {
 export default function CommunityMapCanvas({ clusters, center, position, picked, selectedId, onViewport, onSelect, onCluster, picking, onPick, privateMap = false }) {
   const [tilesUnavailable, setTilesUnavailable] = useState(false)
   return (
-    <div role="region" aria-label={privateMap?'Personal travel map':'Community spot map'} className="relative h-[42vh] min-h-64 max-h-[620px] overflow-hidden rounded-md border border-outline-variant/40 bg-surface-container-low lg:h-[65vh]">
+    <div role="region" aria-label={privateMap?'Personal travel map':'Community spot map'} className="relative isolate h-[42vh] min-h-64 max-h-[620px] overflow-hidden rounded-md border border-outline-variant/40 bg-surface-container-low lg:h-[65vh]">
       <MapContainer center={defaultCenter} zoom={5} minZoom={2} maxZoom={19} maxBounds={[[-85, -180], [85, 180]]} maxBoundsViscosity={1} style={{ height: '100%', width: '100%' }}>
         <MapSize />
         <TileLayer maxZoom={19} url={mapTileUrl} attribution={mapAttribution} noWrap eventHandlers={{ tileerror: () => setTilesUnavailable(true), tileload: () => setTilesUnavailable(false) }} />

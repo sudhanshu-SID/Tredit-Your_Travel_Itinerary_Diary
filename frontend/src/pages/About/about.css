@@ -1,0 +1,139 @@
+.about {
+  --gold: #ffe0a9;
+  --inset: clamp(1.35rem, 4vw, 5rem);
+  color: #fffaf0;
+  background: linear-gradient(#0009, #0008 40%, #0009 75%, #000b),
+    #142e26 url('./kerala.avif') 58% center / cover no-repeat;
+  position: relative;
+  isolation: isolate;
+}
+.about > header, .about > footer {
+  position: absolute;
+  inset-inline: var(--inset);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: .93rem;
+  pointer-events: none;
+}
+.about > header { top: max(1rem, env(safe-area-inset-top)); }
+.about > footer { bottom: max(1.5rem, env(safe-area-inset-bottom)); font-size: .85rem; }
+.about :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  pointer-events: auto;
+  min-height: 44px;
+}
+.about :is(a,button):focus-visible { outline-color: var(--gold); }
+.about-brand { font: italic 500 1.9rem Fraunces, Georgia, serif; letter-spacing: -.045em; }
+.about > footer button {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #fff6;
+  padding: .7rem 1.4rem;
+  border-radius: 3rem;
+  background: #142e2655;
+}
+.about > footer button:hover { background: #fff2; }
+.about > footer a { gap: 0; }
+.about > footer svg { margin-right: .3rem; }
+.about > footer div { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.about > footer div span { color: #fff9; }
+.about-story {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #fff6 transparent;
+}
+.about-story:focus-visible { outline: 1px solid var(--gold); outline-offset: -1px; }
+.about-story section {
+  display: grid;
+  min-height: 100%;
+  padding: 6rem var(--inset);
+  place-items: center;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  text-align: center;
+}
+.about-copy { width: 100%; min-width: 0; }
+.about h1, .about h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.065em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.about em { font-family: Fraunces, Georgia, serif; color: var(--gold); font-weight: 410; }
+.about h1 {
+  font-size: clamp(5rem, 12.8vw, 15rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6vw;
+}
+.about h1 button, .about-copy > span {
+  font: 650 .76rem/1.3 "DM Sans", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.about h1 button { background: var(--gold); color: #12392e; border-radius: 4rem; padding: 1.05rem 2rem; }
+.about h2 {
+  font-size: clamp(2.55rem, 5.9vw, 6rem);
+  max-width: 21ch;
+  margin: 1.35rem auto;
+}
+.about h2 em { display: block; }
+.about p {
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  max-width: 46ch;
+  margin: 0 auto;
+  text-wrap: pretty;
+}
+.about-join {
+  margin-top: 2rem;
+  background: #fff9eb;
+  color: #163c32;
+  padding: .9rem 1.4rem;
+  border-radius: 4rem;
+  font-weight: 700;
+}
+.about-join:hover { background: var(--gold); }
+@media(max-width:700px) {
+  .about h1 { flex-direction: column; font-size: min(26vw, 16svh); gap: 1.25rem; }
+  .about h1 button { padding: .8rem 1.5rem; }
+  .about > footer { font-size: .78rem; }
+  .about > footer a span { display: none; }
+  .about > footer button { padding-inline: .95rem; }
+}
+@media(max-height:520px) {
+  .about-story section { padding-block: 5rem; }
+  .about h1 { flex-direction: row; font-size: 11vw; gap: 3vw; }
+  .about h1 button { padding: .6rem; font-size: .62rem; }
+  .about h2 { font-size: 2rem; margin: .5rem auto; }
+  .about p { font-size: .95rem; line-height: 1.35; }
+  .about-join { margin-top: .7rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline: view()) {
+    .about-story section { view-timeline: --chapter; }
+    .about-copy {
+      animation: story-reveal linear both;
+      animation-timeline: --chapter;
+    }
+    @keyframes story-reveal {
+      0%, 16% { opacity: 0; transform: translateY(23%); }
+      43%, 57% { opacity: 1; transform: translateY(0); }
+      84%, 100% { opacity: 0; transform: translateY(-23%); }
+    }
+  }
+}

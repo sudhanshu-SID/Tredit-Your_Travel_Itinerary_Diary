@@ -191,6 +191,7 @@ export default function HomePage() {
         </section>
       </main>
       <footer className="home-footer">
+        <a href="/about">About us <ArrowUpRight className="inline" size={16}/></a>
         <p>made with love <Heart size={15} fill="currentColor" aria-hidden="true"/> <span>~A fellow traveller SID</span></p>
       </footer>
     </>

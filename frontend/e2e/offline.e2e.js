@@ -46,6 +46,35 @@ async function prepareOffline(page, context, trips = []) {
   await page.evaluate(() => localStorage.setItem('tredit-offline-account', 'offline-traveller'))
 }
 
+test('About is public and its chapters, manifest and icons work offline', async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 760 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route(url => url.origin !== 'http://127.0.0.1:4178', route => route.abort())
+  await page.goto('/about')
+  await expect(page.getByRole('heading', {name:'Meet Tredit'})).toBeVisible()
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.json')
+  const info = await page.evaluate(async () => {
+    const manifest = await (await fetch('/manifest.json')).json()
+    const icons = await Promise.all(manifest.icons.map(async ({src}) => {
+      const bitmap = await createImageBitmap(await (await fetch(src)).blob())
+      return bitmap.width
+    }))
+    return { display: manifest.display, icons }
+  })
+  expect(info).toEqual({display:'standalone',icons:[192,512,512]})
+  for (let i = 1; i < 6; i++) {
+    await page.locator('.about footer button').click()
+    await expect(page.locator('.about footer div')).toHaveText('0' + (i + 1) + ' / 06')
+    await expect(page.locator('.about-story section').nth(i)).toBeInViewport({ratio:0.9})
+  }
+  await expect(page.getByRole('link', {name:'Start my diary'})).toHaveAttribute('href','/trip')
+  await page.getByRole('button', {name:'Back to top'}).click()
+  await expect(page.locator('.about footer div')).toHaveText('01 / 06')
+})
+
 test('homepage mission explains Tredit on desktop and mobile', async ({ page, context }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await prepareOffline(page, context)
@@ -54,6 +83,10 @@ test('homepage mission explains Tredit on desktop and mobile', async ({ page, co
   await expect(headline).toBeVisible()
   await expect(page.getByRole('link', { name: 'Start my diary' })).toHaveAttribute('href', '/trip')
   await expect(page.locator('.postcards a')).toHaveCount(3)
+  const destination = page.getByPlaceholder('Where to next?')
+  await destination.click()
+  await expect(destination).toHaveCSS('outline-style','none')
+  await expect(destination).toHaveCSS('box-shadow','none')
   await expect(page.getByText('~A fellow traveller SID')).toBeVisible()
   const background = await page.locator('.travel-hero').evaluate(el => getComputedStyle(el).backgroundImage)
   expect(background).toContain('zanskar')
