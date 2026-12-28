@@ -165,7 +165,8 @@
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    /* A nonzero duration would animate even unstyled layout properties on resize. */
+    transition: none !important;
   }
   .stagger-card,
   .stagger-item,

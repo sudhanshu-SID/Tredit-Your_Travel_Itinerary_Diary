@@ -73,8 +73,13 @@ test('expanded discovery finds destinations and saves an individual entry into a
   await page.getByRole('searchbox',{name:'Search places'}).fill('heritage')
   await page.getByRole('button',{name:'Save entry'}).click()
   await expect(page.getByRole('button',{name:'Saved',exact:true})).toBeVisible()
-  await page.setViewportSize({width:390,height:844})
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391)
+  // Reduced motion should switch from the desktop sidebar to mobile in one layout.
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({width:1440,height:900})
+    await page.evaluate(()=>document.body.offsetWidth)
+    await page.setViewportSize({width,height:844})
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
+  }
   await page.screenshot({path:testInfo.outputPath('discovery-mobile.png'),fullPage:true})
   await page.getByRole('link',{name:'Profile',exact:true}).click()
   await page.getByRole('button',{name:'Saved diaries & copies'}).click()
