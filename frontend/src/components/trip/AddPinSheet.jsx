@@ -18,7 +18,7 @@ function sampleLabel(sample, index) {
     (Number.isFinite(sample.accuracy) ? ' · ±' + Math.round(sample.accuracy) + ' m' : '')
 }
 
-export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, plannedStop, quick, initialType = 'note' }) {
+export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, plannedStop, quick, initialType }) {
   const confirm = useConfirm()
   const titleRef=useRef(null)
   const addPin = useStore((state) => state.addPin)
@@ -29,7 +29,10 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
   const diary = useStore(state => state.trips.find(trip => trip.id === diaryId))
   const currentRevision = diary?.revision
   const loadRoute = useStore(state => state.loadRoute)
-  const draftKey = quick ? diaryId+':quick:'+quick.clientId : diaryId + ':' + (pin?.id || (plannedStop ? 'visit-' + plannedStop.id : 'new'))
+  // Keep the original :new draft available through New entry. Shortcuts start
+  // independent drafts so text, photos and location consent stay with that entry.
+  const newKey = initialType ? 'new:' + initialType : 'new'
+  const draftKey = quick ? diaryId+':quick:'+quick.clientId : diaryId + ':' + (pin?.id || (plannedStop ? 'visit-' + plannedStop.id : newKey))
 
   const [title, setTitle] = useState(pin?.title || plannedStop?.title || '')
   const [note, setNote] = useState(pin?.note || '')
@@ -39,7 +42,7 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
   const now = new Date()
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
   const [locationName, setLocationName] = useState(pin?.locationName || plannedStop?.locationName || '')
-  const [type, setType] = useState(pin?.type || plannedStop?.type || initialType)
+  const [type, setType] = useState(pin?.type || plannedStop?.type || initialType || 'note')
   const [isLocating, setIsLocating] = useState(false)
   const [showPicker, setShowPicker] = useState(false)
   const [loadingRoute, setLoadingRoute] = useState(false)
@@ -74,7 +77,7 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
         setTipCategory(current => draft.tipCategory ?? current)
         setObservedOn(current => draft.observedOn ?? current)
         setLocationName(draft.locationName)
-        setType(draft.type)
+        setType(initialType ?? draft.type ?? 'note')
         setLocation(draft.location)
         setShareDirections(draft.shareDirections === true)
         setPhoto(draft.photo)
@@ -90,7 +93,7 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
       }
     })
     return () => { mounted = false }
-  }, [ownerId, draftKey])
+  }, [ownerId, draftKey, initialType])
   useEffect(() => {
     if (!draftReady || completed.current) return
     void writeEditor(ownerId, draftKey, {

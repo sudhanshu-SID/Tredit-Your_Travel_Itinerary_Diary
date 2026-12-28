@@ -102,7 +102,7 @@ export default function Trip() {
             setViewMode('timeline')
           }}><Search size={15}/>Search</button>
           <button aria-label="Map and timeline" aria-pressed={viewMode !== 'timeline'} onClick={() => setViewMode('split')}><MapIcon size={16}/>Map</button>
-          <button aria-label="Add a pin" className="journal-new" onClick={() => setEntryType('note')}><Plus size={17}/>New entry</button>
+          <button aria-label="Add a pin" className="journal-new" onClick={() => setEntryType('new')}><Plus size={17}/>New entry</button>
         </div>
       </header>
       <section className="journal-intro">
@@ -111,7 +111,7 @@ export default function Trip() {
         {searching ? (
           <input type="search" autoFocus aria-label="Search diary entries" className="journal-prompt" placeholder="Search titles, places or notes" value={query} onChange={e => setQuery(e.target.value)}/>
         ) : (
-          <button className="journal-prompt" onClick={() => setEntryType('note')}>What’s worth keeping from today?</button>
+          <button className="journal-prompt" onClick={() => setEntryType('new')}>What’s worth keeping from today?</button>
         )}
         <EntryShortcuts onAdd={setEntryType}/>
         <a href="#trip-tools" className="journal-jump">{isRecording ? 'Tracking · Pause or manage trip' : 'Trip tools & GPS'} ↓</a>
@@ -188,7 +188,8 @@ export default function Trip() {
       {entryType && (
         <AddPinSheet
           isOpen
-          initialType={entryType}
+          key={activeTrip.id + ':' + entryType}
+          initialType={entryType === 'new' ? undefined : entryType}
           onClose={() => setEntryType(null)}
           currentDay={activeTrip.currentDay}
         />

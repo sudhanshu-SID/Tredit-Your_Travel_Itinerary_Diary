@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpRight, Compass, MapPin } from 'lucide-react'
 import './about.css'
 
@@ -31,6 +32,12 @@ const chapters = [
   },
 ]
 
+function visibleChapter(viewport) {
+  const centre = viewport.scrollTop + viewport.clientHeight / 2
+  return Array.from(viewport.children).findIndex(section =>
+    section.offsetTop + section.offsetHeight > centre)
+}
+
 export default function About() {
   const [current, setCurrent] = useState(0)
   const story = useRef(null)
@@ -38,40 +45,70 @@ export default function About() {
 
   useEffect(() => {
     document.title = 'About us | Tredit'
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) setCurrent(Number(entry.target.dataset.chapter))
-      }
-    }, { root: story.current, rootMargin: '0px', threshold: 0.5 })
-    for (const section of story.current.children) observer.observe(section)
-    return () => observer.disconnect()
+    const viewport = story.current
+    function trackChapter() {
+      const page = visibleChapter(viewport)
+      if (page >= 0) setCurrent(page)
+    }
+    trackChapter()
+    viewport.addEventListener('scroll', trackChapter)
+    window.addEventListener('resize', trackChapter)
+    return () => {
+      viewport.removeEventListener('scroll', trackChapter)
+      window.removeEventListener('resize', trackChapter)
+    }
+  }, [])
+
+  const motion = useRef(null)
+  const moveTo = useCallback(index => {
+    const viewport = story.current
+    const target = viewport.children[index]
+    if (!target || motion.current) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      return
+    }
+
+    // Suspend snapping only during a timed step. Touch and keyboard remain native.
+    viewport.style.scrollSnapType = 'none'
+    const finish = () => {
+      viewport.style.removeProperty('scroll-snap-type')
+      motion.current = null
+    }
+    motion.current = gsap.to(viewport, {
+      scrollTop: target.offsetTop,
+      duration: 1.25,
+      ease: 'power2.inOut',
+      onComplete: finish,
+      onInterrupt: finish,
+    })
   }, [])
 
   useEffect(() => {
-    // A short mouse-wheel notch can otherwise snap straight back to the same screen.
     const viewport = story.current
-    let lastMove = 0
+    let lastWheel = 0
     function onWheel(event) {
       if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
-      const page = Array.from(viewport.children).findIndex(section =>
-        section.offsetTop + section.offsetHeight / 2 >= viewport.scrollTop)
+      const page = visibleChapter(viewport)
       const section = viewport.children[page]
       if (!section || section.offsetHeight > viewport.clientHeight + 1) return
       event.preventDefault()
       const now = performance.now()
-      if (now - lastMove < 650 && lastMove) return
-      const next = viewport.children[page + Math.sign(event.deltaY)]
-      if (!next) return
-      lastMove = now
-      next.scrollIntoView({ block: 'start' })
+      const momentum = lastWheel && now - lastWheel < 160
+      lastWheel = now
+      if (!momentum) moveTo(page + Math.sign(event.deltaY))
     }
+    const interrupt = () => motion.current?.kill()
     viewport.addEventListener('wheel', onWheel, { passive: false })
-    return () => viewport.removeEventListener('wheel', onWheel)
-  }, [])
-
-  function moveTo(index) {
-    story.current.children[index].scrollIntoView({ block: 'start' })
-  }
+    viewport.addEventListener('pointerdown', interrupt)
+    viewport.addEventListener('keydown', interrupt)
+    return () => {
+      viewport.removeEventListener('wheel', onWheel)
+      viewport.removeEventListener('pointerdown', interrupt)
+      viewport.removeEventListener('keydown', interrupt)
+      interrupt()
+    }
+  }, [moveTo])
 
   return (
     <div className="about">
@@ -81,7 +118,7 @@ export default function About() {
       </header>
       <main ref={story} className="about-story" tabIndex={0} aria-label="Our story">
         {chapters.map(({ label, title, text }, index) => (
-          <section key={label} data-chapter={index}>
+          <section key={label} data-chapter={index} data-current={index === current}>
             <div className="about-copy">
               {index === 0 ? (
                 <h1 aria-label="Meet Tredit">Meet <button onClick={() => moveTo(1)}>About us</button> <em>Tredit.</em></h1>

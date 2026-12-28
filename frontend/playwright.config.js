@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
+  outputDir: 'test-results/offline',
   testMatch: '**/*.e2e.js',
   testIgnore: ['**/*.dev.e2e.js','**/*.integration.e2e.js'],
   use: {

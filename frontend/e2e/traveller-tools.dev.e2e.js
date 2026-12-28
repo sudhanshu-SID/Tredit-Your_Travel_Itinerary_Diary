@@ -43,6 +43,27 @@ test('home, menu, catalogue and quick diary drafts',async({page,context},testInf
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({latitude:15.12,longitude:73.78,accuracy:7})
   await page.goto(url+'/trip')
+  const shortcuts=page.getByRole('group',{name:'New entry by type'})
+  const sheet=page.getByRole('dialog',{name:'Add a pin'})
+  for (const [shortcut,type,draft] of [
+    ['Food & drink','food','Breakfast'],
+    ['Stay','stay','Guest house'],
+    ['Place','spot',''],
+    ['Transport','transport',''],
+    ['Journal','note',''],
+  ]) {
+    await shortcuts.getByRole('button',{name:shortcut,exact:true}).click()
+    await expect(sheet.getByLabel('Pin title')).toBeFocused()
+    await expect(sheet.locator('[aria-pressed=true]')).toHaveText(type)
+    await expect(sheet.getByLabel('Pin title')).toHaveValue('')
+    if (draft) await sheet.getByLabel('Pin title').fill(draft)
+    await page.keyboard.press('Escape')
+  }
+  await page.goto(url+'/trip')
+  await shortcuts.getByRole('button',{name:'Stay'}).click()
+  await expect(sheet.getByLabel('Pin title')).toHaveValue('Guest house')
+  await expect(sheet.locator('[aria-pressed=true]')).toHaveText('stay')
+  await page.keyboard.press('Escape')
   const note=page.getByLabel('Quick note (optional)')
   for (const n of [1,2]){
     if(n===2)await note.fill('Return here at sunset')

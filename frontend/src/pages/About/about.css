@@ -49,7 +49,7 @@
   height: 100dvh;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: #fff6 transparent;
@@ -124,16 +124,13 @@
   .about-join { margin-top: .7rem; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  @supports (animation-timeline: view()) {
-    .about-story section { view-timeline: --chapter; }
-    .about-copy {
-      animation: story-reveal linear both;
-      animation-timeline: --chapter;
-    }
-    @keyframes story-reveal {
-      0%, 16% { opacity: 0; transform: translateY(23%); }
-      43%, 57% { opacity: 1; transform: translateY(0); }
-      84%, 100% { opacity: 0; transform: translateY(-23%); }
-    }
+  .about-copy {
+    opacity: 0;
+    transition: opacity .32s ease-out;
+  }
+  .about-story section[data-current=true] .about-copy,
+  .about-copy:focus-within {
+    opacity: 1;
+    transition: opacity .95s ease-in-out;
   }
 }

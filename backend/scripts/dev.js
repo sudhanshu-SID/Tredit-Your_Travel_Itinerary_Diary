@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { spawn } from 'node:child_process'
-import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
 
 const port = process.env.PORT || 5000
 const url = 'http://127.0.0.1:' + port
@@ -22,10 +22,12 @@ try {
 if (running) {
   console.log('Tredit API is already running at ' + url)
 } else if (!process.exitCode) {
-  const require = createRequire(import.meta.url)
+  // Node watches imported modules on Linux and supports explicit paths on Windows and macOS.
+  const watch = ['win32', 'darwin'].includes(process.platform)
+    ? ['--watch-path=src', ...(existsSync('.env') ? ['--watch-path=.env'] : [])]
+    : ['--watch']
   const watcher = spawn(process.execPath, [
-    require.resolve('nodemon/bin/nodemon.js'), '--watch', 'src', '--watch', '.env',
-    '--ext', 'js,sql,env', 'src/server.js'
+    ...watch, 'src/server.js'
   ], { stdio: 'inherit' })
   watcher.on('exit', code => { process.exitCode = code ?? 0 })
 }

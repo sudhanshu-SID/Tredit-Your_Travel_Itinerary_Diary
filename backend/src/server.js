@@ -63,6 +63,27 @@ app.use(
   '/api',
   clerkMiddleware({ authorizedParties: [appOrigin] }),
 )
+// Use the same Express route matching as the deletion handler.
+const accountChecks = express.Router()
+accountChecks.delete('/me/account', async (req, res, next) => {
+  try {
+    const auth = getAuth(req)
+    if (!auth.sessionId) return res.sendStatus(401)
+    if (!auth.has({ reverification: 'strict' })) {
+      const response = reverificationErrorResponse('strict')
+      return res.status(response.status).json(await response.json())
+    }
+    const session = await clerkClient.sessions.getSession(auth.sessionId)
+    if (session.status !== 'active' || session.userId !== req.userId) return res.sendStatus(401)
+    if (managed) {
+      req.finishDeletion = async () => {
+        await processAccountDeletions(deleteIdentity)
+        await processPhotoCleanup()
+      }
+    }
+    next()
+  } catch (error) { next(error) }
+})
 let largeBodies=0
 app.use(
   '/api',
@@ -82,20 +103,6 @@ app.use(
     )
       return res.sendStatus(403)
     await requireActiveAccount(db,req.userId)
-    if (req.method==='DELETE' && req.path==='/me/account') {
-      if (!auth.has({reverification:'strict'})) {
-        const response=reverificationErrorResponse('strict')
-        return res.status(response.status).json(await response.json())
-      }
-      const session=await clerkClient.sessions.getSession(auth.sessionId)
-      if(session.status!=='active')return res.sendStatus(401)
-    }
-    if (managed && req.method === 'DELETE' && req.path === '/me/account') {
-      req.finishDeletion = async () => {
-        await processAccountDeletions(deleteIdentity)
-        await processPhotoCleanup()
-      }
-    }
     next()
     } catch(error) { next(error) }
   },
@@ -109,12 +116,14 @@ app.use(
     res.once('close',release)
     next()
   },
+  accountChecks,
   express.json({ limit: '7mb' }),
   syncRoutes,
   diaryRoutes,
 )
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err)
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON request.' })
   if (err.retryAfter)res.set('Retry-After',String(err.retryAfter))
   if (['57014','55P03','53300'].includes(err.code)||/timeout exceeded when trying to connect/i.test(err.message||'')){
     res.set('Retry-After','5')
@@ -132,7 +141,7 @@ app.use((err, req, res, next) => {
   }
   res
     .status(status)
-    .json({ error: status === 500 ? 'Could not save or load your diary. Try again.' : err.message })
+    .json({ error: status >= 500 ? 'Could not save or load your diary. Try again.' : err.message })
 })
 const port = process.env.PORT || 5000
 if (!managed) try {
