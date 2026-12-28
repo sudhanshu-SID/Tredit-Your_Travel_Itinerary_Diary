@@ -67,7 +67,7 @@ test('profile privacy, personal map, private links, collaborative permissions an
   await page.screenshot({path:testInfo.outputPath('profile-desktop.png'),fullPage:true})
   await page.getByRole('link',{name:'Open public profile'}).click()
   await expect(page).toHaveURL(/traveller\//)
-  await expect(page.getByText('Travelling with care.')).toBeVisible()
+  await expect(page.getByRole('paragraph').filter({hasText:'Travelling with care.'})).toBeVisible()
   await expect(page.getByText('Trains',{exact:true})).toHaveCount(0)
   await page.getByRole('link',{name:'Profile',exact:true}).click()
   await page.getByRole('button',{name:'Travel map',exact:true}).click()
