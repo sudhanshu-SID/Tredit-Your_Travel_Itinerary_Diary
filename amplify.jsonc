@@ -2,7 +2,18 @@
   "name": "tredit",
   "backend": {},
   "routes": {
-    "/": { "to": "/index.html" }
+    "/": { "to": "/index.html" },
+    "/explore": { "to": "/index.html" },
+    "/explore/map": { "to": "/index.html" },
+    "/traveller/:id": { "to": "/index.html" },
+    "/share/:token": { "to": "/index.html" },
+    "/onboarding": { "to": "/index.html" },
+    "/trip": { "to": "/index.html" },
+    "/trip/:id": { "to": "/index.html" },
+    "/ledger": { "to": "/index.html" },
+    "/plan/new": { "to": "/index.html" },
+    "/destination/:slug": { "to": "/index.html" },
+    "/profile": { "to": "/index.html" }
   },
   "spa_fallback": "/index.html",
   "env": {
