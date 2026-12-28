@@ -45,5 +45,6 @@ profileRoutes.get('/me/export',read,route(async(req,res)=>{
 }))
 profileRoutes.delete('/me/account',write,route(async(req,res)=>{
   await requestAccountDeletion(req.userId,req.body.confirmation)
+  await req.finishDeletion?.()
   res.status(202).json({status:'deletion-requested'})
 }))

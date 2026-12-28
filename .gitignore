@@ -34,3 +34,6 @@ frontend/playwright-report/
 
 # Local PostgreSQL development cluster
 backend/.local/
+/.next/
+/.amplify/
+/public/

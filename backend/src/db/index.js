@@ -6,8 +6,13 @@ function boundedInteger(name,fallback,min,max) {
   if(!Number.isInteger(value)||value<min||value>max)throw new Error('Invalid database configuration: '+name)
   return value
 }
+const connection = process.env.AMPLIFY_BACKEND_URL
+  ? await import('@aws-amplifygen3/db-js').then(({ createDatabaseConnector }) =>
+      createDatabaseConnector().pgConfig())
+  : { connectionString: process.env.DATABASE_URL }
+
 export const db = new pg.Pool({
-  connectionString:process.env.DATABASE_URL,
+  ...connection,
   max:boundedInteger('DB_POOL_MAX',8,1,50),
   connectionTimeoutMillis:boundedInteger('DB_CONNECT_TIMEOUT_MS',5000,1000,30000),
   idleTimeoutMillis:30000,

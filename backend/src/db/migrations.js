@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const migrationsDirectory = fileURLToPath(new URL('./migrations/', import.meta.url))
+const migrationsDirectory = join(fileURLToPath(import.meta.url), '..', 'migrations')
 
 async function readMigrations(directory) {
   const names = (await readdir(directory)).filter(name => name.endsWith('.sql')).sort()

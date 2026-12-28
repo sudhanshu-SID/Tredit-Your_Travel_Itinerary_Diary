@@ -1,0 +1,15 @@
+{
+  "name": "tredit-amplify",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:site && next build --webpack",
+    "build:site": "npm run build --prefix frontend && node scripts/prepare-site.mjs"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/adapter-nextjs": "1.1.1",
+    "@aws-amplifygen3/db-js": "1.0.0",
+    "next": "16.2.12",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  }
+}
