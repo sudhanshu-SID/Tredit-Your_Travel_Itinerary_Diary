@@ -49,4 +49,11 @@ export async function removePhoto(id) {
   if (!['ok', 'not found'].includes(result.result)) throw new Error('Photo removal failed.')
 }
 export const photoUrl = (id, thumbnail=false) =>
-  cloudinary.url(id + '.jpg', { type: 'authenticated', secure: true, sign_url: true, ...(thumbnail ? {transformation:[{width:480,height:480,crop:'limit',quality:'auto'}]} : {}) })
+  cloudinary.url(id + '.jpg', {
+    // The server bundle omits the SDK version metadata used for URL analytics.
+    urlAnalytics: false,
+    type: 'authenticated',
+    secure: true,
+    sign_url: true,
+    ...(thumbnail ? { transformation: [{ width: 480, height: 480, crop: 'limit', quality: 'auto' }] } : {}),
+  })
