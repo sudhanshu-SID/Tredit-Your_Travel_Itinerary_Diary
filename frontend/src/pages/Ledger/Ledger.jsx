@@ -1,3 +1,4 @@
+import { CompanionLink } from '../Explore/Companions'
 import { destinationPhoto } from '../../utils/destinationPhoto'
 import MediaImage from '../../components/common/MediaImage'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -68,6 +69,7 @@ export default function Ledger() {
             </button>
           </div>
         </header>
+        <CompanionLink/>
         <section className="trip-stats stagger-card">
           <div>
             <h2>Trip History</h2>

@@ -132,7 +132,7 @@ body:has(.travel-hero) details[data-synced=true]:not([open]) :is(summary,span) {
   .travel-tabs > :is(button,a) { padding-inline:.85rem; }
   .explore-page [aria-label="Diary categories"] button { padding-inline:.7rem; }
   .explore-page .travel-tabs { display:grid; grid-template-columns:1fr 1fr; text-align:center; }
-  .explore-page .travel-tabs a { grid-column:1/-1; }
+  .explore-page .travel-tabs > * { min-width:0; overflow-wrap:anywhere; }
   .profile-intro .action { padding-inline:.75rem; font-size:.83rem; }
   .profile-intro header { gap:1rem; }
   .profile-intro header > :first-child { width:3.75rem; height:3.75rem; }

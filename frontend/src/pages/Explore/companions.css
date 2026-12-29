@@ -1,0 +1,24 @@
+.companions { display:grid; gap:1rem; overflow-wrap:anywhere; }
+.companion-grid { display:grid; gap:1.5rem; grid-template-columns:minmax(0,1fr); align-items:start; }
+.companion-grid aside,.companion-paper { display:grid; gap:1rem; min-width:0; grid-template-columns:minmax(0,1fr); }
+.companion-grid aside { justify-items:start; max-width:45ch; padding-block:1rem; }
+.dark .companion-paper,.dark .companions :is(input:not([type=checkbox]),textarea,select) {background-color:#182e28;}
+.companions h2,.companions h3 {font: 480 clamp(2rem,4vw,4rem)/1.05 Fraunces,Georgia,serif; letter-spacing:-.045em;}
+.companions h3 { font-size:1.7rem; }
+.companion-paper { padding:clamp(1rem,3vw,2rem); background:var(--color-surface-container-lowest,#fffefa); border:1px solid #82978966; border-radius:1.5rem; }
+.companion-label { font-weight:700; font-size:.76rem; text-transform:uppercase; letter-spacing:.1em; }
+.companions :is(label,legend,summary) { font-weight:600; font-size:.93rem; }
+.companions legend { margin-bottom:.7rem; }
+.companions :is(input:not([type=checkbox]),textarea,select) {background-color:var(--color-surface,#faf8f3); min-width:0; width:100%; margin-top:.35rem; border-radius:.8rem; min-height:46px; font-size:1rem;}
+.companions .companion-check {display:flex; gap:.7rem; align-items:baseline; cursor:pointer;}
+.companions input[type=checkbox] {flex:none; border-radius:.25rem; width:1.1rem; height:1.1rem;}
+.companions summary {cursor:pointer; padding-block:.75rem;}
+.companion-note,.companion-log p { padding:1rem; font-size:.9rem; background:#849e8426; border-radius:1rem; }
+.companion-note svg {display:inline; margin-right:.5rem;}
+.companion-banner {display:flex; flex-wrap:wrap; align-items:center; gap:1rem; background:#143d33; color:#fff8e6; padding:1.25rem; border-radius:1.5rem;}
+.companion-banner span {flex:1; min-width:10rem; overflow-wrap:anywhere;}
+.companion-banner small {display:block; margin-top:.35rem;}
+.companion-banner svg {color:#ffe1ab;}
+.companion-log {max-height:19rem; overflow:auto; display:grid; gap:.5rem;}
+.companion-log p[data-mine=true] { margin-left:1.5rem; background:#164839; color:white; }
+@media(min-width:800px){.companion-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }}

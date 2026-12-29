@@ -32,7 +32,9 @@ export async function exportAccount(id) {
   const {rows:connections}=await db.query('SELECT traveller,contributor FROM follows WHERE traveller=$1 OR contributor=$1',[id])
   const {rows:links}=await db.query('SELECT l.trip,l.recipient,l.created_at,l.expires_at,l.redeemed_at FROM diary_links l JOIN trips t ON t.id=l.trip WHERE t.owner=$1 OR l.recipient=$1',[id])
   const {rows:responses}=await db.query("SELECT pin,'helpful' AS kind FROM helpful WHERE traveller=$1 UNION ALL SELECT pin,'confirmation' FROM tip_confirmations WHERE traveller=$1",[id])
-  return { exportedAt:new Date().toISOString(),profile:await profile(id,id),visits:await visits(id),trips,pins,plannedStops:stops,routePoints:routes,spotMetadata,savedEntries:saved,bookmarks,shares,links,connections,collaborators,blocked,feedback,userReports,responses,trust:await trustActivity(id) }
+  const {rows:companionCards}=await db.query('SELECT * FROM companion_cards WHERE owner=$1',[id])
+  const {rows:companionMessages}=await db.query('SELECT thread,body,sent_at FROM companion_messages WHERE author=$1',[id])
+  return { exportedAt:new Date().toISOString(),profile:await profile(id,id),visits:await visits(id),trips,pins,plannedStops:stops,routePoints:routes,spotMetadata,savedEntries:saved,bookmarks,shares,links,connections,collaborators,blocked,feedback,userReports,responses,companionCards,companionMessages,trust:await trustActivity(id) }
 }
 
 export async function requestAccountDeletion(id,confirmation,identityAlreadyDeleted=false) {

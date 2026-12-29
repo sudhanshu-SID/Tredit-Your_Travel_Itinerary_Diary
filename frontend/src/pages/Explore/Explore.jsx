@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import Companions from './Companions'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import TripCard from '../../components/common/TripCard'
@@ -16,7 +17,7 @@ export default function Explore() {
   const [activeFilter, setActiveFilter] = useState('All')
   const [params, setParams] = useSearchParams()
   const searchQuery = params.get('q') || ''
-  const view = ['tips','destinations','entries'].includes(params.get('view')) ? params.get('view') : 'diaries'
+  const view = ['tips','destinations','entries','companions'].includes(params.get('view')) ? params.get('view') : 'diaries'
   const duration = params.get('duration') || ''
   const season = params.get('season') || ''
   const style = params.get('style') || ''
@@ -71,7 +72,7 @@ export default function Explore() {
           </header>
 
           <div role="group" aria-label="Explore content" className="travel-tabs flex flex-wrap gap-2 border-b border-outline-variant/40 pb-4">
-            {[{ value: 'diaries', label: 'Travel diaries' }, { value: 'destinations', label: 'Destinations' }, { value: 'tips', label: 'Practical tips' }, { value:'entries',label:'Places & entries' }].map(item => (
+            {[{ value: 'diaries', label: 'Travel diaries' }, { value: 'destinations', label: 'Destinations' }, { value: 'tips', label: 'Practical tips' }, { value:'entries',label:'Places & entries' },{ value:'companions',label:'Companions' }].map(item => (
               <button key={item.value} aria-pressed={view === item.value} onClick={() => setView(item.value)} className={`rounded-md px-4 py-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${view === item.value ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'}`}>
                 {item.label}
               </button>
@@ -81,7 +82,7 @@ export default function Explore() {
         </div>
 
         <div ref={resultsRef}>
-          {view === 'tips' ? (
+          {view === 'companions' ? <Companions/> : view === 'tips' ? (
             <TipSearch trips={allPublishedTrips} />
           ) : (
             <div className="space-y-6">

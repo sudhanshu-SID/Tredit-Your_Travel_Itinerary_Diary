@@ -22,7 +22,7 @@ test('home, menu, catalogue and quick diary drafts',async({page,context},testInf
   })
   await page.setViewportSize({width:1440,height:960})
   await page.goto(url+'/')
-  await expect(page.getByRole('heading',{name:/Travel lightly/})).toBeVisible()
+  await expect(page.getByRole('heading',{name:/Go your own way.*Find company along it/})).toBeVisible()
   await page.evaluate(()=>document.fonts.ready)
   await page.screenshot({path:testInfo.outputPath('desktop.jpg')})
   await page.setViewportSize({width:390,height:844})

@@ -55,8 +55,12 @@ test('solo plan and diary journey, followed by two-account publication, import, 
     let author=await journeyPage(ownerContext,owner)
     await test.step('a new traveller understands the app and plans an independent trip',async()=>{
       await expect(author).toHaveURL(/\/onboarding$/)
+      await author.getByText(/What do you love about travel/).click()
+      await author.getByRole('button',{name:'Nature',exact:true}).click()
+      await author.getByRole('button',{name:'Save interests'}).click()
+      await expect(author.getByText('Interests saved.')).toBeVisible()
       await author.getByRole('link',{name:'Go to Home'}).click()
-      await expect(author.getByRole('heading',{name:/Travel lightly.*Leave a story/})).toBeVisible()
+      await expect(author.getByRole('heading',{name:/Go your own way.*Find company along it/})).toBeVisible()
       await author.getByRole('link',{name:'Start planning',exact:true}).click()
       await expect(author.getByRole('heading',{name:'Plan a trip'})).toBeVisible()
       await expect(author.getByRole('button',{name:'Create plan'})).toBeDisabled()
@@ -159,4 +163,55 @@ test('solo plan and diary journey, followed by two-account publication, import, 
     await ownerContext.close()
     await readerContext?.close()
   }
+})
+
+test('mobile travellers opt in, join an outing, chat and withdraw',async({browser},testInfo)=>{
+  const day=new Date(Date.now()+7*86400000).toISOString().slice(0,10)
+  const contexts=await Promise.all([320,390].map(width=>browser.newContext({viewport:{width,height:844}})))
+  const button=(page,name)=>page.getByRole('button',{name,exact:true})
+  try{
+    const pages=[]
+    for(const [index,account] of [owner,reader].entries()){
+      const page=await journeyPage(contexts[index],account,'/plan/new')
+      pages.push(page)
+      await page.getByLabel('Trip name').fill('Mountain break')
+      await page.getByLabel('Destination').fill('Manali')
+      await page.getByLabel('Departure date').fill(day)
+      await button(page,'Create plan').click()
+      await expect(page.getByRole('heading',{name:'Mountain break'})).toBeVisible()
+      await synced(page)
+      await nav(page,'My trips').click()
+      await page.getByRole('link',{name:/Travel companions/}).click()
+      await button(page,'Photography').click()
+      if(!index){
+        await page.getByLabel('Host a micro adventure').selectOption('Photo walk')
+        await page.getByLabel('Activity day').fill(day)
+      }
+      await expect(button(page,'Join companion discovery')).toBeDisabled()
+      if(!index)await page.screenshot({path:testInfo.outputPath('host-form.png'),fullPage:true})
+      await page.getByLabel(/18 or older/).check()
+      await button(page,'Join companion discovery').click()
+      await expect(button(page,'Withdraw')).toBeVisible()
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width+1)
+    }
+    const [host,guest]=pages
+    await guest.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+    await guest.screenshot({path:testInfo.outputPath('companion-match.png'),fullPage:true})
+    await button(guest,'Request to join').click()
+    await expect(guest.getByText('Request sent')).toBeVisible()
+    await button(host,'Refresh matches').click()
+    await button(host,'Accept 1 for outing').click()
+    await button(host,'Start chat').click()
+    await host.getByPlaceholder('Write a message').fill('Meet in the square?')
+    await button(host,'Send message').click()
+    await expect(host.getByRole('log')).toContainText('Meet in the square?')
+    await button(guest,'Refresh matches').click()
+    await button(guest,'View messages').click()
+    await expect(guest.getByRole('log')).toContainText('Meet in the square?')
+    await button(host,'Withdraw').click()
+    await host.getByRole('dialog').getByRole('button',{name:'Continue'}).click()
+    await expect(button(host,'Join companion discovery')).toBeVisible()
+    await button(guest,'Refresh matches').click()
+    await expect(guest.getByText(/No matches yet/)).toBeVisible()
+  }finally{await Promise.all(contexts.map(c=>c.close()))}
 })

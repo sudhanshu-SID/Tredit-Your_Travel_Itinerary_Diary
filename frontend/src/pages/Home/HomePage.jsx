@@ -8,6 +8,7 @@ import gsap from 'gsap'
 import { Link, useNavigate } from 'react-router-dom'
 import './home.css'
 import HomeMission from './HomeMission'
+import { CompanionLink } from '../Explore/Companions'
 
 const postcards = [
   ['jaipur','Jaipur','India'],
@@ -66,9 +67,9 @@ export default function HomePage() {
         <section ref={heroRef} className="travel-hero">
           <div className="hero-stage">
             <div className="hero-copy">
-              <h1 data-hero-reveal>Travel lightly.<br/><em>Leave a story.</em></h1>
+              <h1 data-hero-reveal>Go your own way.<br/><em>Find company along it.</em></h1>
               <p data-hero-reveal>
-                Keep your own travel diary. Share a refill stop or a local bus route to help fellow travellers explore with care.
+                Plan your journey, meet fellow travellers, and leave something meaningful behind for the next person.
               </p>
               <div className="hero-actions" data-hero-reveal>
                 <Link to="/trip">{activeTrip ? 'Continue my diary' : 'Start my diary'} <ArrowUpRight size={19}/></Link>
@@ -118,6 +119,7 @@ export default function HomePage() {
           <p><Camera/>Ask before taking portraits.</p>
           <p><Footprints/>Stay on marked trails.</p>
         </section>
+        <CompanionLink onlyUpdates/>
         <HomeMission activeTrip={activeTrip} />
 
         <section className="home-tools mx-auto grid max-w-6xl px-6 md:grid-cols-3">

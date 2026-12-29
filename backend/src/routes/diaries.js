@@ -1,5 +1,6 @@
 import { resolveTraveller } from '../db/profiles.js'
 import express from 'express'
+import { companions } from './companions.js'
 import { Readable } from 'node:stream'
 import { db, transaction } from '../db/index.js'
 import { visible, snapshot, tripDetails } from '../db/diaries.js'
@@ -19,6 +20,7 @@ import { requireActiveAccount } from '../db/accounts.js'
 
 export const diaryRoutes = express.Router()
 diaryRoutes.use((_req,res,next)=>{res.set("Cache-Control","private, no-store");next()})
+diaryRoutes.use('/companions',companions)
 diaryRoutes.use(moderationRoutes)
 diaryRoutes.use(spotRoutes, discoveryRoutes, profileRoutes)
 const route = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next)

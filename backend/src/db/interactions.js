@@ -29,6 +29,8 @@ export async function blockTraveller(actor,id,enabled) {
     const {rows:[count]}=await client.query('SELECT count(*)::int AS count FROM traveller_blocks WHERE blocker=$1',[actor])
     if(count.count>=500 && !(await client.query('SELECT 1 FROM traveller_blocks WHERE blocker=$1 AND blocked=$2',[actor,id])).rowCount)reject('Blocked traveller list is full.',409)
     await client.query('INSERT INTO traveller_blocks(blocker,blocked) VALUES($1,$2) ON CONFLICT DO NOTHING',[actor,id])
+    await client.query(`DELETE FROM companion_links l USING companion_cards a,companion_cards b
+      WHERE a.owner=$1 AND b.owner=$2 AND ((l.sender=a.id AND l.recipient=b.id) OR (l.sender=b.id AND l.recipient=a.id))`,[actor,id])
     await client.query('DELETE FROM follows WHERE (traveller=$1 AND contributor=$2) OR (traveller=$2 AND contributor=$1)',[actor,id])
     for(const [table,column] of [['shares','recipient'],['diary_links','recipient'],['plan_collaborators','traveller'],['bookmarks','traveller']]) {
       await client.query(`DELETE FROM ${table} a USING trips t WHERE a.trip=t.id AND ((a.${column}=$1 AND t.owner=$2) OR (a.${column}=$2 AND t.owner=$1))`,[actor,id])

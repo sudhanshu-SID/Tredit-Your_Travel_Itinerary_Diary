@@ -1,3 +1,4 @@
+import { WelcomeInterests } from '../../components/common/Interests'
 import { createElement } from 'react'
 import { Link } from 'react-router-dom'
 import { Compass, CalendarDays, Camera, HandHeart, ArrowRight, Shield } from 'lucide-react'
@@ -30,6 +31,7 @@ export default function Onboarding() {
             <div className="min-w-0"><h3 className="font-bold">{title}</h3><p className="mt-1 text-sm leading-relaxed text-on-surface-variant">{text}</p><Link to={to} onClick={complete} className="mt-2 inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{action}<ArrowRight size={16} aria-hidden="true"/></Link></div>
           </li>)}
         </ol>
+        <WelcomeInterests/>
       </section>
     </div>
   </main>

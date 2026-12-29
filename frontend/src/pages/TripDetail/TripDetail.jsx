@@ -159,6 +159,7 @@ export default function TripDetail() {
       </header>
       <DiaryActions trip={trip} />
       <DiaryManagement key={"management-" + trip.id} trip={trip} />
+      {own && trip.planStart && <Link className="action" to="/explore?view=companions" state={{companionTrip:trip.id}}>Find travel companions</Link>}
       <ItineraryPlan key={"itinerary-" + trip.id} trip={trip} />
       <PlanCollaborators trip={trip} />
     </main>
