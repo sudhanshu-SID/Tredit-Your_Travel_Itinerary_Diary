@@ -39,7 +39,7 @@ export const destinations = [
     slug: 'ladakh',
     lat: 34.15, lng: 77.58,
     name: 'Ladakh',
-    region: 'Jammu & Kashmir',
+    region: 'Ladakh',
     image: destinationPhoto('Ladakh'),
   },
 ]

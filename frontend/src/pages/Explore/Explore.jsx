@@ -48,6 +48,8 @@ export default function Explore() {
   function setSearchQuery(value) {
     setParams(current => {
       const next = new URLSearchParams(current)
+      next.delete('region')
+      next.delete('country')
       if (value) next.set('q', value)
       else next.delete('q')
       return next
