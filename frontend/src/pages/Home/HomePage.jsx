@@ -69,9 +69,9 @@ export default function HomePage({guestDiaries}) {
         <section ref={heroRef} className="travel-hero">
           <div className="hero-stage">
             <div className="hero-copy">
-              <h1 data-hero-reveal>Go your own way.<br/><em>Find company along it.</em></h1>
+              <h1 data-hero-reveal>Your travels.<br/><em>Your diary.</em></h1>
               <p data-hero-reveal>
-                Plan your journey, meet fellow travellers, and leave something meaningful behind for the next person.
+                Pin the places you loved, add a photo and keep the stories behind each stop. Share a tip when it might help the next traveller.
               </p>
               <div className="hero-actions" data-hero-reveal>
                 <Link to="/trip">{activeTrip ? 'Continue my diary' : 'Start my diary'} <ArrowUpRight size={19}/></Link>

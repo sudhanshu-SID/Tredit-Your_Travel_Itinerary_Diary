@@ -18,6 +18,18 @@ const pinIcon = L.icon({
 
 const segmentColors = ['#075acb', '#07817a', '#9253c1', '#a45116']
 
+// Let one-finger swipes scroll the diary. Full map restores map gestures.
+function MapGestures({interactive}) {
+  const map = useMap()
+  useEffect(() => {
+    for (const handler of [map.dragging,map.touchZoom,map.scrollWheelZoom,map.doubleClickZoom]) {
+      if (interactive) handler.enable()
+      else handler.disable()
+    }
+  },[interactive,map])
+  return null
+}
+
 function LocationTracker({ mode, onPosition }) {
   const map = useMap()
   const addRoutePoint = useStore(state => state.addRoutePoint)
@@ -159,7 +171,7 @@ function TileBackground({ onUnavailable }) {
   return <TileLayer attribution={mapAttribution} url={mapTileUrl} eventHandlers={handlers} />
 }
 
-export default function TripMap({ isRecording, route = [], routeSamples, pins = [], currentDay, trackingMode = 'balanced', destination = '' }) {
+export default function TripMap({ interactive = true, isRecording, route = [], routeSamples, pins = [], currentDay, trackingMode = 'balanced', destination = '' }) {
   const [selectedDay, setSelectedDay] = useState('all')
   const [fitToken, setFitToken] = useState(0)
   const [location, setLocation] = useState(null)
@@ -195,6 +207,7 @@ export default function TripMap({ isRecording, route = [], routeSamples, pins = 
       <MapContainer center={positions[0] || defaultCenter} zoom={positions.length ? 15 : 4}
         style={{ height: '100%', width: '100%' }} zoomControl={false}>
         <MapSize />
+        <MapGestures interactive={interactive}/>
         <TileBackground onUnavailable={setTilesUnavailable} />
         <FitViewport positions={positions} fitKey={fitKey} />
         {isRecording && <LocationTracker mode={trackingMode} onPosition={setLocation} />}

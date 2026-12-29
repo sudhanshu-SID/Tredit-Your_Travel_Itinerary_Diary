@@ -186,3 +186,30 @@
   .journal-photo { margin: 2rem auto 0; }
   .journal-meta { font-size: .68rem; letter-spacing: .12em; }
 }
+
+/* Keep view switches and capture actions on separate, stable rows. */
+.journal-book .journal-toolbar { padding-block:.7rem; gap:.25rem }
+.journal-book .journal-toolbar > div { flex-wrap:nowrap }
+.field-actions { width:92%; max-width:35rem; margin:0 auto; text-align:center }
+.field-buttons { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:.4rem }
+.field-buttons button {
+  display:flex; align-items:center; justify-content:center; gap:.35rem;
+  border-radius:2rem; font-size:.9rem; font-weight:600; min-height:46px;
+  padding:.5rem .25rem; box-shadow:none; line-height:1.15; min-width:0;
+  border:1px solid var(--rule); background:transparent; color:var(--ink);
+}
+.field-buttons .journal-new { background:var(--ink); color:var(--page); border:none }
+.field-buttons button:last-child { background:#205344; color:#fff9eb; border:none }
+.field-buttons svg { flex-shrink:0 }
+.field-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted) }
+.field-meta button { min-height:44px; font-size:.85rem; flex-shrink:0 }
+.field-actions ol { text-align:left }
+@media(max-width:480px) {
+  .field-buttons button { flex-direction:column; font-size:.78rem; gap:.25rem }
+  .journal-book .journal-intro { padding-top:.45rem }
+}
+
+.entry-extra { margin-top:.65rem; border-top:1px solid var(--rule,#ddd) }
+.entry-extra summary { cursor:pointer; padding:.85rem .2rem; font-size:.9rem; font-weight:600 }
+
+.app-modal-sheet:has(.entry-extra) { scroll-padding-bottom:6rem }

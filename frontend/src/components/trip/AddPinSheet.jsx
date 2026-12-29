@@ -1,8 +1,8 @@
 import { preparePhoto } from '../../utils/preparePhoto'
 import { useConfirm } from '../common/confirmContext'
 import ModalDialog from '../common/ModalDialog'
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
-import { Camera, MapPin, X, Navigation } from 'lucide-react'
+import { createElement, useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { BookOpen, Utensils, Bed, Bus, Camera, MapPin, X, Navigation } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import { pinPhotoUrl } from '../../utils/pinPhotoUrl'
 import { readEditor, writeEditor, deleteEditor } from '../../store/offlineStorage'
@@ -11,6 +11,14 @@ import { locationErrorMessage } from '../../utils/routeTracking'
 import TipCategorySelect from './TipCategorySelect'
 
 const LocationPicker = lazy(() => import('../map/LocationPicker'))
+
+const prompts = {
+  note: [BookOpen, 'A moment I want to remember…'],
+  food: [Utensils, 'What did you try?'],
+  spot: [MapPin, 'What did you find?'],
+  stay: [Bed, 'Where did you wake up?'],
+  transport: [Bus, 'How did you get there?'],
+}
 
 function sampleLabel(sample, index) {
   const time = sample.timestamp ? new Date(sample.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Point ' + (index + 1)
@@ -243,52 +251,90 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
             <p className="mb-4 text-sm text-secondary">This diary changed since the editor draft was created. Review your edits before saving.</p>
           )}
           {/* Type Selector */}
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-5" role="group" aria-label="Entry type">
-            {['note', 'food', 'spot', 'stay', 'transport'].map((t) => (
+          <div className="grid grid-cols-5 gap-1 mb-3" role="group" aria-label="Entry type">
+            {Object.entries(prompts).map(([t,[Icon]]) => (
               <button
                 key={t}
                 aria-pressed={type === t}
                 onClick={() => setType(t)}
-                className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all ${
+                className={`flex flex-col items-center gap-1 py-2 text-[.68rem] font-semibold capitalize rounded-xl ${
                   type === t
-                    ? 'bg-primary text-white shadow-md'
+                    ? 'bg-[#205344] text-white'
                     : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
                 }`}
               >
-                {t}
+                {createElement(Icon,{size:18})}{t}
               </button>
             ))}
           </div>
 
           <label className="block text-sm font-semibold mb-4">Pin title
-            <input ref={titleRef} type="text" maxLength={160} placeholder="What happened here?" className="mt-1 block w-full rounded-md" value={title} onChange={event=>setTitle(event.target.value)} />
+            <input ref={titleRef} type="text" maxLength={160} placeholder={prompts[type]?.[1]} className="mt-1 block w-full rounded-md" value={title} onChange={event=>setTitle(event.target.value)} />
           </label>
           <label className="block text-sm font-semibold mb-4">Notes (optional)
-            <textarea aria-label="Notes" maxLength={4000} placeholder="Add details or recommendations" className="mt-1 block w-full rounded-md resize-y" rows={3} value={note} onChange={event=>setNote(event.target.value)} />
+            <textarea aria-label="Notes" maxLength={4000} placeholder="One detail you don’t want to forget…" className="mt-1 block w-full rounded-md resize-y" rows={2} value={note} onChange={event=>setNote(event.target.value)} />
           </label>
-          <div className="mb-5 space-y-3 rounded-md border border-outline-variant/40 p-3">
-            <label className="block text-sm font-semibold">
-              Responsible travel tip (optional)
-              <textarea
-                maxLength={2000}
-                value={ethicalNote}
-                onChange={(event) => setEthicalNote(event.target.value)}
-                placeholder="Where could another traveller refill a bottle or support a local guide?"
-                className="mt-2 w-full rounded-md border-outline-variant text-sm"
+          <div className="flex flex-col gap-3">
+            {location && (
+              <div className="space-y-2">
+                <p className="text-xs text-primary font-semibold">
+                  {location.source === 'route' ? 'Recorded route point attached' : location.source === 'map' ? 'Approximate map position attached' : 'Location attached'}
+                  {Number.isFinite(location.accuracy) ? ' · ±' + Math.round(location.accuracy) + ' m' : ''}
+                </p>
+                <label className="flex items-start gap-2 rounded-xl bg-primary/5 p-3 text-xs">
+                  <input type="checkbox" checked={shareDirections} onChange={event => setShareDirections(event.target.checked)} />
+                  <span><span className="font-semibold">Allow readers to open this saved map point for directions</span><br />
+                    People with access to this diary can see and copy this pin's coordinates. Your recorded route stays private.</span>
+                </label>
+                <button className="action self-start" disabled={isLocating} onClick={() => chooseLocation(null)}>Remove attached location</button>
+              </div>
+            )}
+
+            <label className="inline-flex cursor-pointer items-center gap-2 self-start rounded-full border px-4 py-3 text-sm font-semibold focus-within:ring-2">
+              <Camera size={18} /> {pin?.hasPhoto ? 'Replace photo' : 'Add photo (optional)'}
+              <input
+                key={photo ? 'attached' : 'empty'}
+                disabled={busy}
+                className="sr-only" type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={async event=>{
+                  const file=event.target.files[0]
+                  if(!file)return
+                  setBusy(true)
+                  try{
+                    setPhoto(await preparePhoto(file))
+                    setRemoveExisting(false)
+                  }catch(error){
+                    useStore.setState({notice:error.message})
+                  }finally{setBusy(false)}
+                }}
               />
-              {(pin?.votes > 0 || pin?.confirmations > 0) && ethicalNote.trim() !== (pin.ethicalNote || '') && (
-                <span className="block mt-1 text-xs text-on-surface-variant">
-                  Changing the tip resets its helpful votes and confirmations.
-                </span>
-              )}
             </label>
-            <TipCategorySelect value={tipCategory} onChange={setTipCategory} disabled={!ethicalNote.trim()} />
+            {pin?.hasPhoto && !photo && (
+              <div className="flex items-center gap-3">
+                {!removeExisting && (
+                  <img src={pinPhotoUrl(pin)} alt="Current photo" className="h-16 w-20 object-cover rounded-md" />
+                )}
+                <button type="button" className="action" onClick={() => setRemoveExisting(!removeExisting)}>
+                  {removeExisting ? 'Keep current photo' : 'Remove current photo'}
+                </button>
+              </div>
+            )}
+            {photo && (
+              <div className="flex items-center gap-3">
+                <img
+                  src={photo}
+                  alt="Selected photo"
+                  className="h-16 w-20 object-cover rounded-md"
+                />
+                <button type="button" className="action" onClick={() => setPhoto(null)}>
+                  {pin?.hasPhoto ? 'Discard replacement' : 'Remove photo'}
+                </button>
+              </div>
+            )}
           </div>
-          <label className="mb-5 block text-sm font-semibold text-on-surface">
-            Date visited or checked (optional)
-            <input type="date" value={observedOn} max={today} onChange={event => setObservedOn(event.target.value)} className="mt-1 block w-full rounded-md border-outline-variant bg-surface-container-lowest text-sm text-on-surface" />
-            <span className="mt-1 block text-xs font-normal text-on-surface-variant">This helps travellers understand how current the information is.</span>
-          </label>
+          <details className="entry-extra">
+            <summary>Place & GPS{locationName || location ? ' · Added' : ''}</summary>
           <div className="flex flex-col gap-3">
             {/* Manual Location Name (Optional) */}
             <div className="flex items-center gap-3 p-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest">
@@ -347,79 +393,50 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
               )}
               <p className="text-xs text-on-surface-variant">GPS and map coordinates are optional. A place name is enough to save a pin.</p>
             </div>
-            {location && (
-              <div className="space-y-2">
-                <p className="text-xs text-primary font-semibold">
-                  {location.source === 'route' ? 'Recorded route point attached' : location.source === 'map' ? 'Approximate map position attached' : 'Location attached'}
-                  {Number.isFinite(location.accuracy) ? ' · ±' + Math.round(location.accuracy) + ' m' : ''}
-                </p>
-                <label className="flex items-start gap-2 rounded-xl bg-primary/5 p-3 text-xs">
-                  <input type="checkbox" checked={shareDirections} onChange={event => setShareDirections(event.target.checked)} />
-                  <span><span className="font-semibold">Allow readers to open this saved map point for directions</span><br />
-                    People with access to this diary can see and copy this pin's coordinates. Your recorded route stays private.</span>
-                </label>
-                <button className="action self-start" disabled={isLocating} onClick={() => chooseLocation(null)}>Remove attached location</button>
-              </div>
-            )}
-
-            <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-              <Camera size={18} /> {pin?.hasPhoto ? 'Replace photo' : 'Add photo (optional)'}
-              <input
-                key={photo ? 'attached' : 'empty'}
-                disabled={busy}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={async event=>{
-                  const file=event.target.files[0]
-                  if(!file)return
-                  setBusy(true)
-                  try{
-                    setPhoto(await preparePhoto(file))
-                    setRemoveExisting(false)
-                  }catch(error){
-                    useStore.setState({notice:error.message})
-                  }finally{setBusy(false)}
-                }}
-              />
-            </label>
-            {pin?.hasPhoto && !photo && (
-              <div className="flex items-center gap-3">
-                {!removeExisting && (
-                  <img src={pinPhotoUrl(pin)} alt="Current photo" className="h-16 w-20 object-cover rounded-md" />
-                )}
-                <button type="button" className="action" onClick={() => setRemoveExisting(!removeExisting)}>
-                  {removeExisting ? 'Keep current photo' : 'Remove current photo'}
-                </button>
-              </div>
-            )}
-            {photo && (
-              <div className="flex items-center gap-3">
-                <img
-                  src={photo}
-                  alt="Selected photo"
-                  className="h-16 w-20 object-cover rounded-md"
-                />
-                <button type="button" className="action" onClick={() => setPhoto(null)}>
-                  {pin?.hasPhoto ? 'Discard replacement' : 'Remove photo'}
-                </button>
-              </div>
-            )}
           </div>
+          </details>
+          <details className="entry-extra">
+            <summary>Travel tip & date{ethicalNote || observedOn ? ' · Added' : ''}</summary>
+          <div className="mb-5 space-y-3 rounded-md border border-outline-variant/40 p-3">
+            <label className="block text-sm font-semibold">
+              Responsible travel tip (optional)
+              <textarea
+                maxLength={2000}
+                value={ethicalNote}
+                onChange={(event) => setEthicalNote(event.target.value)}
+                placeholder="Where could another traveller refill a bottle or support a local guide?"
+                className="mt-2 w-full rounded-md border-outline-variant text-sm"
+              />
+              {(pin?.votes > 0 || pin?.confirmations > 0) && ethicalNote.trim() !== (pin.ethicalNote || '') && (
+                <span className="block mt-1 text-xs text-on-surface-variant">
+                  Changing the tip resets its helpful votes and confirmations.
+                </span>
+              )}
+            </label>
+            <TipCategorySelect value={tipCategory} onChange={setTipCategory} disabled={!ethicalNote.trim()} />
+          </div>
+          <label className="mb-5 block text-sm font-semibold text-on-surface">
+            Date visited or checked (optional)
+            <input type="date" value={observedOn} max={today} onChange={event => setObservedOn(event.target.value)} className="mt-1 block w-full rounded-md border-outline-variant bg-surface-container-lowest text-sm text-on-surface" />
+            <span className="mt-1 block text-xs font-normal text-on-surface-variant">This helps travellers understand how current the information is.</span>
+          </label>
+          </details>
+          <button type="button" className="action mt-2 w-full text-error" disabled={!draftReady || busy} onClick={discardDraft}>
+            Discard editor draft
+          </button>
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-outline-variant/20 bg-surface-container-lowest">
+        <div className="sticky bottom-0 z-10 px-4 py-2 border-t border-outline-variant/20 bg-surface-container-lowest">
           <button
-            className="w-full py-4 bg-primary hover:bg-primary-container text-white font-bold rounded-2xl shadow-lg shadow-primary/30 transition-all active:scale-[0.98]"
+            className="w-full py-3 bg-[#205344] text-white font-bold rounded-full disabled:opacity-60 transition-all active:scale-[0.98]"
             disabled={!draftReady || busy || isLocating || !title.trim()}
             onClick={handleSave}
           >
             {busy ? 'SAVING…' : pin ? 'SAVE CHANGES' : 'ADD TO TIMELINE'}
           </button>
-          <p className="mt-2 text-xs text-on-surface-variant">Close to keep your unfinished draft on this device.</p>
-          <button type="button" className="action mt-2 w-full text-error" disabled={!draftReady || busy} onClick={discardDraft}>
-            Discard editor draft
-          </button>
+          <p className="mt-2 text-xs text-on-surface-variant">Just a title is enough. Close to save a draft.</p>
+
         </div>
     </ModalDialog>
   )

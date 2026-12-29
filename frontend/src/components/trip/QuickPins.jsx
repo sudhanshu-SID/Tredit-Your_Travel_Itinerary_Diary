@@ -7,9 +7,10 @@ import AddPinSheet from './AddPinSheet'
 
 const LocationPicker=lazy(()=>import('../map/LocationPicker'))
 
-export default function QuickPins({trip}) {
+export default function QuickPins({trip,children,status}) {
   const owner=useStore(s=>s.user.id)
   const prefix=trip.id+':quick:'
+  const [expanded,setExpanded]=useState(false)
   const [rows,setRows]=useState([])
   const [active,setActive]=useState(null)
   const [note,setNote]=useState('')
@@ -42,28 +43,40 @@ export default function QuickPins({trip}) {
   function locate(){
     setBusy(true)
     setMessage('')
-    const fail=error=>{setBusy(false);setMessage(locationErrorMessage(error)+' Choose a point on the map instead.')}
+    const fail=error=>{setBusy(false);setExpanded(true);setMessage(locationErrorMessage(error)+' Choose a point on the map instead.')}
     if(!navigator.geolocation)return fail()
     navigator.geolocation.getCurrentPosition(({coords})=>save({
       lat:coords.latitude,lng:coords.longitude,accuracy:coords.accuracy,source:'gps'
     }),fail,{enableHighAccuracy:true,timeout:12000,maximumAge:5000})
   }
   if(trip.status!=='active'&&!rows.length&&!message)return null
-  return <section aria-label="Diary pin drafts" className="journal-panel mx-4 my-3 p-4 md:mx-6">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="text-lg font-bold">Pin drafts ({rows.length})</h2>
-      <p className="text-sm text-on-surface-variant">Private on this device. Add details later, even after the trip.</p></div>
-      {trip.status==='active' && <div className="flex w-full flex-wrap items-end gap-2">
+  const activeTrip=trip.status==='active'
+  return <section aria-label="Diary pin drafts" className={activeTrip?'field-actions':'journal-panel mx-4 my-3 p-4'}>
+    {activeTrip && <>
+      <div className="field-buttons">
+        {children}
+        <button className="action" disabled={busy} onClick={locate}><LocateFixed size={17}/>{busy?'Locating…':'Pin my location'}</button>
+      </div>
+      <div className="field-meta">
+        {status}
+        <button aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+          Pin drafts ({rows.length}) {expanded?'−':'+'}
+        </button>
+      </div>
+    </>}
+    {message&&<p className="mt-2 text-sm" role="status">{message}</p>}
+    {(!activeTrip || expanded) && <div className="space-y-2 py-2">
+    {!activeTrip && <h2>Pin drafts ({rows.length})</h2>}
+    <p className="text-sm">Pins stay private on this device. Finish them later, even after your trip.</p>
+    {activeTrip && <div className="flex flex-wrap gap-2 items-end">
         <label className="min-w-0 grow basis-full text-sm font-semibold sm:basis-56">
           Quick note (optional)
           <input value={note} disabled={busy} maxLength={4000} onChange={event=>setNote(event.target.value)}
             placeholder="Why save this spot?" className="mt-1 block min-h-11 w-full rounded-lg font-normal"/>
         </label>
-        <button className="action action-primary gap-2" disabled={busy} onClick={locate}><LocateFixed size={17}/>{busy?'Saving location...':'Pin my location'}</button>
-        <button className="action gap-2" disabled={busy} onClick={()=>setPicking(!picking)}><MapPin size={17}/>Pin on map</button>
-      </div>}
-    </div>
-    {message&&<p className="mt-2 text-sm" role="status">{message}</p>}
+
+      <button className="action gap-2" disabled={busy} onClick={()=>setPicking(!picking)}><MapPin size={17}/>Pin on map</button>
+    </div>}
     {picking&&!busy&&<Suspense fallback={<p>Opening map...</p>}><LocationPicker samples={trip.routeSamples || []} onConfirm={save} onCancel={()=>setPicking(false)}/></Suspense>}
     <ol className="max-h-52 divide-y divide-outline-variant/40 overflow-y-auto">
       {rows.map(({key,draft})=><li key={key} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -75,6 +88,7 @@ export default function QuickPins({trip}) {
         <button className="action" onClick={()=>setActive(draft)}>Finish pin</button>
       </li>)}
     </ol>
+    </div>}
     {active&&<AddPinSheet isOpen tripId={trip.id} quick={active} currentDay={Math.min(active.day,trip.currentDay)} onClose={()=>{setActive(null);setVersion(v=>v+1)}}/>}
   </section>
 }

@@ -1,6 +1,7 @@
 import { StrictMode, Component } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import UpdateNotice from './components/layout/UpdateNotice'
 import About from './pages/About/About.jsx'
 import DiaryApp from './DiaryApp.jsx'
 import { prepareOfflineShell } from './offlineShell.js'
@@ -31,6 +32,7 @@ class ErrorBoundary extends Component {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <UpdateNotice/>
     <ErrorBoundary>
       {/^\/about\/?$/.test(location.pathname)
         ? <About />

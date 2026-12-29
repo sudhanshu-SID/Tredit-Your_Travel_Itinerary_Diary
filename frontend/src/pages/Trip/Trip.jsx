@@ -102,9 +102,13 @@ export default function Trip() {
             setViewMode('timeline')
           }}><Search size={15}/>Search</button>
           <button aria-label="Map and timeline" aria-pressed={viewMode !== 'timeline'} onClick={() => setViewMode('split')}><MapIcon size={16}/>Map</button>
-          <button type="button" aria-label="Add a pin" aria-haspopup="dialog" className="journal-new" onClick={() => setEntryType('new')}><Plus size={17}/>New entry</button>
+
         </div>
       </header>
+      <QuickPins key={activeTrip.id} trip={activeTrip} status={<p role="status" className="self-center text-sm">{isRecording || trackingStatus !== 'paused' ? trackingLabels[trackingStatus] : 'GPS paused'}{isRecording && trackingAccuracy != null && ' · GPS accuracy ' + Math.round(trackingAccuracy) + ' m'}</p>}>
+          {isRecording?<button className="action gap-2" onClick={pauseRecording}><Pause size={16}/>Pause GPS</button>:<button className="action action-primary gap-2" onClick={resumeRecording}><Play size={16}/>Start GPS</button>}
+          <button type="button" aria-label="Add a pin" aria-haspopup="dialog" className="journal-new" onClick={() => setEntryType('new')}><Plus size={17}/>New entry</button>
+      </QuickPins>
       <section className="journal-intro">
         <p className="journal-meta">{today.toLocaleDateString('en-GB',{weekday:'long'})} · {activeTrip.destination} · Day {activeTrip.currentDay}</p>
         <h2>{today.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</h2>
@@ -122,7 +126,7 @@ export default function Trip() {
         </button>
       <div className={`relative mx-4 md:mx-6 overflow-hidden rounded-[12px] border border-outline-variant/50 ${viewMode==='map'?'h-[65dvh]':'h-[42dvh] min-h-[260px] md:h-[48dvh]'}`}>
         <Suspense fallback={<div role="status" className="h-full bg-surface-container-low p-4">Opening route map...</div>}>
-          <TripMap isRecording={isRecording} route={activeTrip?.route} routeSamples={activeTrip?.routeSamples} pins={activeTrip?.pins} currentDay={activeTrip.currentDay} trackingMode={trackingMode} destination={activeTrip.destination}/>
+          <TripMap interactive={viewMode === "map"} isRecording={isRecording} route={activeTrip?.route} routeSamples={activeTrip?.routeSamples} pins={activeTrip?.pins} currentDay={activeTrip.currentDay} trackingMode={trackingMode} destination={activeTrip.destination}/>
         </Suspense>
       </div>
 
@@ -164,9 +168,9 @@ export default function Trip() {
       </>}
       <section id="trip-tools" tabIndex={-1} className="journal-tools" aria-label="Trip tools">
         <div className="flex flex-wrap items-end justify-center gap-3">
-          <p role="status" className="self-center text-sm">{isRecording || trackingStatus !== 'paused' ? trackingLabels[trackingStatus] : 'GPS paused'}{isRecording && trackingAccuracy != null && ' · GPS accuracy ' + Math.round(trackingAccuracy) + ' m'}</p>
+
           <label className="text-xs font-semibold text-on-surface-variant">GPS accuracy mode<select value={trackingMode} onChange={event=>setTrackingMode(event.target.value)} className="mt-1 block rounded-md text-sm"><option disabled value="">Select mode</option>{Object.entries(TRACKING_MODES).map(([mode,config])=><option key={mode} value={mode}>{config.title}</option>)}</select></label>
-          {isRecording?<button className="action gap-2" onClick={pauseRecording}><Pause size={16}/>Pause tracking</button>:<button className="action action-primary gap-2" onClick={resumeRecording}><Play size={16}/>Start tracking my day</button>}
+
           <button className="action gap-2" onClick={handleFinishTrip}><CheckCircle size={16}/>Finish trip</button>
 
         </div>
@@ -182,7 +186,7 @@ export default function Trip() {
 
           <Link to={'/trip/' + activeTrip.id} className="action">Manage diary / cancel trip</Link>
         </div>
-        <QuickPins key={activeTrip.id} trip={activeTrip}/>
+
       </section>
 
       {entryType && (
@@ -227,7 +231,7 @@ function StartDiary() {
 
     return (
       <main className="journal-page journal-book journal-start font-body min-h-[100dvh] pb-24 flex flex-col">
-        <nav className="pt-5 px-5 flex items-center">
+        <nav className="pt-1 px-5 flex items-center">
           <Link
             to="/"
             aria-label="Back to Home"
@@ -239,14 +243,13 @@ function StartDiary() {
 
         <div className="flex flex-col items-center px-5 pb-8 text-center max-w-lg mx-auto w-full">
           <h1 className="text-4xl font-display font-black tracking-tight mb-4">
-            Ready to hit the road?
+            Start a diary
           </h1>
           <p className="text-on-surface-variant text-base leading-relaxed mb-5">
-            Keep a private diary of places you visit and tips for the next traveller.
+            Your diary starts private. GPS stays off until you start tracking.
           </p>
 
-          <form onSubmit={handleStartTrip} className="journal-panel p-5 w-full space-y-4 text-left">
-            <p role="status" className="text-sm text-on-surface-variant">{error || (ready ? "Unfinished details are saved on this device." : "Opening your draft...")}</p>
+          <form onSubmit={handleStartTrip} className="journal-panel py-1 w-full space-y-2 text-left">
             <fieldset disabled={!ready || busy} className="space-y-4">
             <label className="block font-semibold">
               Trip name
@@ -273,13 +276,15 @@ function StartDiary() {
               className="w-full py-5 bg-primary text-white font-bold rounded-2xl shadow-xl shadow-primary/30 flex items-center justify-center gap-3 hover:bg-primary-container active:scale-[0.98] transition-all"
             >
               <Play size={20} fill="currentColor" />
-              Start trip diary
+              Start my trip
             </button>
             </fieldset>
+            <p role="status" className="text-sm text-on-surface-variant">{error || (ready ? "Unfinished details are saved on this device." : "Opening your draft...")}</p>
+
           </form>
 
           <p className="text-xs text-on-surface-variant mt-6 max-w-xs">
-            Location tracking is strictly opt-in and is only active while you are logging a trip.
+            My Trips uses a diary photo for the cover. Add one to an entry or we’ll use a matching destination photo when available.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link to="/plan/new" className="action">Plan a future trip</Link>
