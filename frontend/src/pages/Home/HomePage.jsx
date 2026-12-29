@@ -107,7 +107,7 @@ export default function HomePage({guestDiaries}) {
                   type="text"
                 />
               </div>
-              <button className="bg-primary hover:bg-primary-container text-white px-4 sm:px-6 py-3 rounded-full font-bold transition-all active:scale-95 whitespace-nowrap">
+              <button className="bg-[#cce4ce] hover:bg-[#b7d9bd] text-[#203d30] px-4 sm:px-6 py-3 rounded-full font-bold transition-all active:scale-95 whitespace-nowrap">
                 Explore
               </button>
             </form>

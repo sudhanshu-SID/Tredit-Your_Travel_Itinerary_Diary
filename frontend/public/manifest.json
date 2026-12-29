@@ -7,8 +7,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f8f5ed",
-  "theme_color": "#103b30",
+  "background_color": "#f7f9f1",
+  "theme_color": "#cce4ce",
   "categories": ["travel", "lifestyle"],
   "icons": [
     { "src": "/travel/icon-192.png", "sizes": "192x192", "type": "image/png" },

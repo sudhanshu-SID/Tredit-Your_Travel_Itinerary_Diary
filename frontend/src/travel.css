@@ -58,7 +58,7 @@ body:has(.travel-hero) details[data-synced=true]:not([open]) :is(summary,span) {
 .profile-page.page-shell { padding-top:0; }
 .profile-intro,.trip-stats {
   background:
-    linear-gradient(110deg,#143a2e 16%,#193b2ec9 64%,#112d2499),
+    linear-gradient(110deg,#315746 16%,#315746db 64%,#17372fb3),
     #183b33 url('./pages/Home/zanskar.avif') center 54% / cover;
   color:#fff9ed;
   padding:clamp(1.25rem,3vw,2.25rem);
@@ -111,12 +111,13 @@ body:has(.travel-hero) details[data-synced=true]:not([open]) :is(summary,span) {
 .journey-read {
   display:flex; align-items:center; justify-content:space-between;
   border-radius:2rem; min-height:44px; padding:.5rem 1rem;
-  background:#205344; color:white; font-size:.86rem; font-weight:600;
+  background:#416e59; color:white; font-size:.86rem; font-weight:600;
 }
-.community .journey-read { background:#21493d; }
+.community .journey-read { background:#416e59; }
 .journey-main:is(:hover,:focus-visible) .journey-read { background:#ffda94; color:#112f28; }
-.community .journey-destination { color:#ffda94; }
-.community .journey-card :is(.journey-meta,small) { color:#c6d4c8; }
+.community .journey-destination { color:#315746; }
+.community .journey-card :is(.journey-meta,small) { color:#425d4e; }
+.dark .community .journey-card :is(.journey-meta,small,.journey-destination) { color:#cce4ce; }
 
 @media(min-width:961px) {
   .diary-grid .journey-featured:nth-child(odd) { padding-right:var(--gutter); border-right:1px solid var(--divider); }

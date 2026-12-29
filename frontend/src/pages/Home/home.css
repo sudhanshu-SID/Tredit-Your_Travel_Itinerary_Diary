@@ -45,17 +45,17 @@ html body:has(.travel-hero) header.site-masthead summary:hover { background:#fff
 }
 .hero-actions { gap:1.5rem; flex-wrap:wrap; }
 .hero-actions a,.hero-base a,.community-heading a { font-size:.93rem; font-weight:650; min-height:44px; }
-.hero-actions a:first-child { background:#fff9eb; color:#163c32; padding:1rem 1.5rem; border-radius:3rem; gap:1.25rem; transition:background .2s; }
+.hero-actions a:first-child { background:#cce4ce; color:#163c32; padding:1rem 1.5rem; border-radius:3rem; gap:1.25rem; transition:background .2s; }
 .hero-actions a:first-child:hover { background:#ffda94; }
 .hero-actions a:last-child:hover,.hero-base a:hover,.community-heading a:hover { text-decoration:underline; text-underline-offset:5px; }
 .hero-base { border-top:1px solid #fff5; padding:1.6rem 0; }
 .home-search { width:min(100%,26rem); }
 .app-content .home-search input:focus-visible { outline:none; box-shadow:none; }
 .home-search:focus-within { box-shadow:0 0 0 3px #ffda94aa; }
-.home-footer > a { display:block; width:fit-content; margin:0 auto 1.2rem; border-bottom:1px solid #fff7; padding:.65rem; }
+.home-footer > a { display:block; width:fit-content; margin:0 auto 1.2rem; border-bottom:1px solid #31574655; padding:.65rem; }
 .hero-credit { margin-left:auto; }
 .travel-hero .hero-credit { font-size:.84rem; }
-.app-content .travel-hero a:focus-visible,.app-content .community a:focus-visible { outline-color:#ffd086; }
+.app-content .travel-hero a:focus-visible { outline-color:#ffd086; }
 
 .postcards { position:relative; width:42%; flex:none; aspect-ratio:1.16; max-width:33rem; }
 .postcard {
@@ -81,24 +81,31 @@ html body:has(.travel-hero) header.site-masthead summary:hover { background:#fff
   @keyframes fly-route { from{stroke-dashoffset:120} to{stroke-dashoffset:0} }
 }
 
-.care-strip { padding:1.8rem max(5%,(100% - 78rem)/2); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem; color:#fff7e6; background:#112f28; }
+.care-strip { padding:1.8rem max(5%,(100% - 78rem)/2); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem; color:#203d30; background:#cce4ce; }
 .care-strip p { display:flex; gap:.65rem; align-items:center; font-size:.93rem; font-weight:500; }
-.care-strip svg { width:19px; color:#ffce88; }
+.care-strip svg { width:19px; color:#416e59; }
 .care-strip h2 { font:italic 500 1.55rem Fraunces,Georgia,serif; }
 #mission-heading,.destinations h2,.community h2 { font-size:clamp(2.25rem,4vw,3.8rem); line-height:1.03; letter-spacing:-.055em; font-weight:650; }
-.mission-tips { background:linear-gradient(105deg,#173d32 35%,#18372ca6),#214738 url('/terrain.svg') center/cover; }
+.mission-tips { background:linear-gradient(105deg,#d7ead8 35%,#d7ead8bb),#d7ead8 url('/terrain.svg') center/cover; }
 .home-tools > a { display:flex; flex-direction:column; align-items:start; gap:.5rem; padding:1.5rem; overflow-wrap:anywhere; border-top:1px solid #79887860; }
 .home-tools > a:hover h2 { text-decoration:underline; text-underline-offset:.18em; }
 .home-tools > a > :last-child { margin-top:auto; }
 .home-tools > a > :nth-child(2) { margin:0 0 1rem; }
-.community,.home-footer { background:#0e2721; color:#fff9eb; }
+.community,.home-footer { background:#e6f1e4; color:#203d30; }
+.dark .community, .dark .home-footer { background:#172f29; color:#fff9eb; }
+.dark .community-heading :is(p,a) { color:#cce4ce; }
+.dark .home-footer svg { color:#f6ad78; }
+.dark .care-strip { background:#28493c; color:#fff9eb; }
+.dark .care-strip svg { color:#cce4ce; }
+.dark .mission-tips { background:linear-gradient(105deg,#28493c 35%,#28493cbb),#28493c url("/terrain.svg") center/cover; }
+.dark .mission-tips :is(h3,p,li,li svg,a:not(:first-child)) { color:#f7f9f1; }
 .community { padding:clamp(3rem,6vw,6rem) 0; }
 .community-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5rem; margin-bottom:2.5rem; }
-.community-heading p { max-width:32ch; color:#c2d1c9; }
-.community-heading a { color:#ffda94; }
-.home-footer { padding:2rem 1rem; border-top:1px solid #fff3; }
+.community-heading p { max-width:32ch; color:#425d4e; }
+.community-heading a { color:#315746; }
+.home-footer { padding:2rem 1rem; border-top:1px solid #31574633; }
 .home-footer p { justify-content:center; flex-wrap:wrap; font-size:.92rem; }
-.home-footer svg { color:#f6ad78; }
+.home-footer svg { color:#ab552f; }
 .home-footer span { font:italic 450 1.1rem Fraunces,Georgia,serif; }
 @media(max-width:1023px) {
   .home-footer { padding-bottom:calc(8rem + env(safe-area-inset-bottom)); }

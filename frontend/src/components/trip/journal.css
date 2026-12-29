@@ -168,7 +168,7 @@
 .journal-detail > :not(.journal-stream) { max-width: 44rem; margin-inline: auto; }
 .journal-start h1 { font: 670 clamp(2.65rem,6vw,4rem)/1 "DM Sans",sans-serif; letter-spacing: -.06em; }
 .journal-start form.journal-panel { background: transparent; border: none; box-shadow: none; padding-inline: 0; }
-.journal-start form button { background: #205344; color: white; border-radius: 2rem; box-shadow: none; padding: 1rem; }
+.journal-start form button { background: #416e59; color: white; border-radius: 2rem; box-shadow: none; padding: 1rem; }
 .journal-start input { border-color: var(--rule); }
 @media (max-width: 720px) {
   .journal-toolbar { flex-direction: column; gap: .75rem; }
@@ -199,7 +199,7 @@
   border:1px solid var(--rule); background:transparent; color:var(--ink);
 }
 .field-buttons .journal-new { background:var(--ink); color:var(--page); border:none }
-.field-buttons button:last-child { background:#205344; color:#fff9eb; border:none }
+.field-buttons button:last-child { background:#cce4ce; color:#203d30; border:none }
 .field-buttons svg { flex-shrink:0 }
 .field-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted) }
 .field-meta button { min-height:44px; font-size:.85rem; flex-shrink:0 }

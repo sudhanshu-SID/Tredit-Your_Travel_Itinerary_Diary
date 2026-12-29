@@ -259,7 +259,7 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
                 onClick={() => setType(t)}
                 className={`flex flex-col items-center gap-1 py-2 text-[.68rem] font-semibold capitalize rounded-xl ${
                   type === t
-                    ? 'bg-[#205344] text-white'
+                    ? 'bg-[#416e59] text-white'
                     : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
                 }`}
               >
@@ -429,7 +429,7 @@ export default function AddPinSheet({ isOpen, onClose, currentDay, tripId, pin, 
         {/* Footer */}
         <div className="sticky bottom-0 z-10 px-4 py-2 border-t border-outline-variant/20 bg-surface-container-lowest">
           <button
-            className="w-full py-3 bg-[#205344] text-white font-bold rounded-full disabled:opacity-60 transition-all active:scale-[0.98]"
+            className="w-full py-3 bg-[#416e59] text-white font-bold rounded-full disabled:opacity-60 transition-all active:scale-[0.98]"
             disabled={!draftReady || busy || isLocating || !title.trim()}
             onClick={handleSave}
           >

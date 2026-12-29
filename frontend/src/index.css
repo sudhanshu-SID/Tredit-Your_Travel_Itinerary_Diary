@@ -239,7 +239,7 @@
 
 /* Shared interaction and dialog styles. Keep external map controls at their native size. */
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
-  outline: 3px solid #143e34;
+  outline: 3px solid #315746;
   outline-offset: 3px;
 }
 .dark :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible { outline-color: #aedac2; }
@@ -261,7 +261,7 @@
   max-height: calc(100dvh - 2rem);
   overflow:auto;
   color:inherit;
-  background:#f8f5ed;
+  background:#f7f9f1;
   border:1px solid #b9bfb2;
   border-radius:1rem;
   box-shadow:0 24px 80px rgba(16,43,64,.26);
@@ -302,7 +302,7 @@
 .dark .confirm-panel { background:#382927; color:#faf6ec; border-color:#9f655c; }
 body:has(dialog[open]) { overflow:hidden; }
 
-.app-content :is(a,button,input,select,textarea,summary):focus-visible, .app-modal :is(a,button,input,select,textarea,summary):focus-visible { outline:3px solid #143e34; outline-offset:3px; }
+.app-content :is(a,button,input,select,textarea,summary):focus-visible, .app-modal :is(a,button,input,select,textarea,summary):focus-visible { outline:3px solid #315746; outline-offset:3px; }
 .dark .app-content :is(a,button,input,select,textarea,summary):focus-visible, .dark .app-modal :is(a,button,input,select,textarea,summary):focus-visible { outline-color:#aedac2; }
 .dark .text-error { color:#ffb4ab; }
 
@@ -339,21 +339,21 @@ body:has(dialog[open]) { overflow:hidden; }
 .site-masthead > div > a svg { width: 24px; }
 .app-nav { box-shadow: none; }
 .app-nav a > div {
-  background: #205344;
+  background: #416e59;
   box-shadow: none;
   width: 48px;
   height: 48px;
 }
 html:not(.dark) :is(.site-masthead, .app-nav) {
-  background: #f8f5ed;
-  color: #205344;
+  background: #f7f9f1;
+  color: #416e59;
   border-color: #e4ded3;
 }
 html:not(.dark) .site-masthead > div > a svg,
 html:not(.dark) .app-nav [aria-current=page],
-html:not(.dark) .app-nav [aria-current=page] > span { color: #205344; }
+html:not(.dark) .app-nav [aria-current=page] > span { color: #416e59; }
 html:not(.dark) .site-masthead [aria-label="Open my profile"] {
-  color: #205344;
+  color: #416e59;
   background: transparent;
   border: 1px solid #d8d1c5;
   font: italic 500 1.2rem Fraunces, Georgia, serif;
@@ -380,7 +380,7 @@ html:not(.dark) .site-masthead [aria-label="Open my profile"] {
 .journey-privacy {position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:5px;border:1px solid #ffffff45;border-radius:7px;padding:5px 9px;background:#112d25e8;color:white;font-size:12px;font-weight:600}
 .journey-copy {display:flex;flex:1;flex-direction:column;padding:16px 18px;gap:9px}
 .journey-destination,.journey-meta,.journey-meta span,.journey-card footer {display:flex;align-items:center}
-.journey-destination {gap:5px;color:#205344;font-size:13px;font-weight:700}
+.journey-destination {gap:5px;color:#416e59;font-size:13px;font-weight:700}
 .dark .journey-destination {color:#addec5}
 .journey-destination svg {flex:none}
 .journey-destination span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -389,7 +389,7 @@ html:not(.dark) .site-masthead [aria-label="Open my profile"] {
 .journey-meta {gap:6px 14px;flex-wrap:wrap;font-size:12px;color:#58665d;margin-top:auto;padding-top:5px}
 .journey-meta span {gap:5px}
 .journey-card footer {border-top:1px solid var(--rule);margin:0 18px;padding:13px 0;gap:10px;font-size:13px;font-weight:650;overflow-wrap:anywhere}
-.journey-card footer>span {display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#e7eee2;color:#205344}
+.journey-card footer>span {display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#e7eee2;color:#416e59}
 .journey-card small {display:block;font-size:12px;color:#54665b;font-weight:500}
 .dark .journey-card :is(.journey-meta,small) {color:#cbdbd3}
 .journey-card footer a:hover {text-decoration:underline;text-underline-offset:3px}
@@ -402,7 +402,7 @@ html:not(.dark) .site-masthead [aria-label="Open my profile"] {
 .app-content:has(.journal-page) {
   background-image:linear-gradient(90deg,color-mix(in srgb,var(--paper) 40%,transparent), var(--paper) 34% 66%,color-mix(in srgb,var(--paper) 40%,transparent)),url('/terrain.svg');
   background-size:100% 100%,100% auto;
-  --paper:var(--page,#f8f5ed);
+  --paper:var(--page,#f7f9f1);
   background-color:var(--paper);
 }
 .dark .app-content:has(.journal-page) {--paper:var(--page,#141d25)}
