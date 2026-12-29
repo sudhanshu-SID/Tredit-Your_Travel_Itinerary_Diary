@@ -1,5 +1,6 @@
 ﻿import { createRoot } from 'react-dom/client'
 import { useEffect } from 'react'
+import Guest from '../src/Guest.jsx'
 import App from '../src/App.jsx'
 import { useStore } from '../src/store/useStore.js'
 import '../src/index.css'
@@ -13,7 +14,10 @@ const view=params.get('view')
 const root=createRoot(document.getElementById('root'))
 
 // This development-only entry point never participates in the production build.
-if(view==='journey'){
+if(view==='visitor'){
+  history.replaceState(null,'','/')
+  root.render(<Guest login={<h1>Sign in required</h1>}/>)
+}else if(view==='journey'){
   const id=params.get('account')
   if(!id||!/^journey-[a-z0-9-]+$/.test(id))throw new Error('Missing synthetic journey account.')
   const owner={id,name:params.get('name')||'Journey traveller'}

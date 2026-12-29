@@ -3,7 +3,7 @@ import { Link,useLocation } from 'react-router-dom'
 import { Compass, Menu, Moon, Bookmark, MapPinned, MapPin } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
-export default function SiteHeader(){
+export default function SiteHeader({guest=false}){
   const user=useStore(state=>state.user)
   const {pathname,search}=useLocation()
   const [dark,setDark]=useState(()=>document.documentElement.classList.contains('dark'))
@@ -40,9 +40,9 @@ export default function SiteHeader(){
             <button role="switch" aria-checked={dark} onClick={toggle} className="flex w-full items-center gap-3 border-t border-outline-variant/30 p-3 text-sm font-semibold"><Moon size={17}/>Dark appearance<span className={'ml-auto flex h-6 w-10 rounded-full p-1 '+(dark?'justify-end bg-primary':'bg-outline')}><span className="h-4 w-4 rounded-full bg-[#fff]"/></span></button>
           </div>
         </details>
-        <Link aria-label="Open my profile" to="/profile" className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-primary font-bold text-white ring-offset-2 hover:ring-2 hover:ring-primary">
+        {guest?<Link className="rounded-full px-4 py-2.5 font-bold bg-primary text-white" to="/profile">Sign in</Link>:<Link aria-label="Open my profile" to="/profile" className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-primary font-bold text-white ring-offset-2 hover:ring-2 hover:ring-primary">
           {user?.avatarUrl?<img className="h-full w-full object-cover" alt="" src={user.avatarUrl}/>:user?.name?.[0]?.toUpperCase()||'T'}
-        </Link>
+        </Link>}
       </div>
     </div>
   </header>

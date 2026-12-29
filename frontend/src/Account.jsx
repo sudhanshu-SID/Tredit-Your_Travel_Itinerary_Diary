@@ -1,5 +1,6 @@
 import { useConfirm } from './components/common/confirmContext'
 import { ClerkProvider, SignIn, useAuth, useClerk, useUser, useReverification } from '@clerk/react'
+import Guest from './Guest'
 import PolicyLinks from './components/common/PolicyLinks'
 import { useEffect, useState } from 'react'
 import { Compass, CalendarDays, Camera, HandHeart } from 'lucide-react'
@@ -121,8 +122,8 @@ function Session({ children, onUseOffline }) {
 
   if (locked) return <main className="p-10"><p role="status">Your local diary is locked. Connect to complete sign-out.</p><button className="action mt-3" onClick={() => window.location.reload()}>Retry</button></main>
   if (isLoaded && !isSignedIn)
-    return (
-      <main className="mx-auto grid min-h-[100dvh] w-full max-w-5xl items-center gap-8 px-5 py-8 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] md:gap-12 md:py-16">
+    return <Guest login={(
+      <main className="mx-auto grid pb-32 min-h-[100dvh] w-full max-w-5xl items-center gap-8 px-5 py-8 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] md:gap-12 md:py-16">
         <section aria-labelledby="welcome-heading" className="mx-auto w-full max-w-lg space-y-5">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-primary p-2 text-white"><Compass size={24} aria-hidden="true" /></div>
@@ -147,7 +148,7 @@ function Session({ children, onUseOffline }) {
           <SignIn routing="hash" oauthFlow="popup" withSignUp />
         </div>
       </main>
-    )
+    )}/>
   if (error) return <AccountOpeningError error={error} onRetry={()=>open({id:userId,name,avatarUrl})} onSignOut={signOut}/>
   if (!ready) return <AccountOpening onUseOffline={!isLoaded&&rememberedAccount()?onUseOffline:undefined}/>
   return <DiaryShell actions={{ signOut, deleteAccount, manage: () => clerk.openUserProfile() }}>{children}</DiaryShell>

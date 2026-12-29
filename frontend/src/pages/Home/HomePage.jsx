@@ -19,9 +19,10 @@ const postcards = [
   ['kerala','Kerala','India']
 ]
 
-export default function HomePage() {
-  const { getPublishedTrips, activeTrip, user, unreadHelpful } = useStore()
-  const publishedTrips = getPublishedTrips()
+export default function HomePage({guestDiaries}) {
+  const { getPublishedTrips, activeTrip:currentTrip, user, unreadHelpful } = useStore()
+  const activeTrip=guestDiaries?null:currentTrip
+  const publishedTrips = guestDiaries?[]:getPublishedTrips()
 
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
@@ -120,10 +121,10 @@ export default function HomePage() {
           <p><Camera/>Ask before taking portraits.</p>
           <p><Footprints/>Stay on marked trails.</p>
         </section>
-        <CompanionLink onlyUpdates/>
+        {!guestDiaries&&<CompanionLink onlyUpdates/>}
         <HomeMission activeTrip={activeTrip} />
 
-        <section className="home-tools mx-auto grid max-w-6xl px-6 md:grid-cols-3">
+        {!guestDiaries&&<section className="home-tools mx-auto grid max-w-6xl px-6 md:grid-cols-3">
           <Link to="/trip">
             <h2 className="text-2xl">{activeTrip?.title || 'Start a travel diary'}</h2>
             <p className="mt-2 text-on-surface-variant">
@@ -143,7 +144,7 @@ export default function HomePage() {
             <p className="mt-2 text-on-surface-variant">Choose your travel dates and build a day-by-day itinerary before departure.</p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white">Build itinerary <ArrowRight size={16}/></span>
           </Link>
-        </section>
+        </section>}
         {/* Dynamic Destinations (Bento Grid) */}
         <section className="destinations px-6 py-16 max-w-6xl mx-auto">
           <div className="flex justify-between items-end gap-4 flex-wrap mb-7 stagger-fade-in">
@@ -182,10 +183,10 @@ export default function HomePage() {
               <p>See the places fellow travellers loved and the tips they brought home.</p>
               <Link to="/explore">Explore diaries <ArrowUpRight size={18}/></Link>
             </div>
-            <div className="diary-grid">
+            {guestDiaries||<div className="diary-grid">
               {publishedTrips.map(trip => <TripCard key={trip.id} trip={trip} featured />)}
-            </div>
-            {!publishedTrips.length && (
+            </div>}
+            {!guestDiaries&&!publishedTrips.length && (
               <p>
                 No published diaries yet. Share a trip from My trips to contribute the first one.
               </p>

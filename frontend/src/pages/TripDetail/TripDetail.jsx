@@ -196,7 +196,7 @@ export default function TripDetail() {
       {preview ? (
         <section className="my-5 rounded-2xl bg-surface-container-low p-4 space-y-3">
           <h2 className="font-bold">Reader preview</h2>
-          <p className="text-sm text-on-surface-variant">This is what a traveller can read after publication. Your recorded route stays private. Readers get exact saved pin locations only where you enabled sharing for directions.</p>
+          <p className="text-sm text-on-surface-variant">Anyone with internet access, including signed-out visitors, can read your published diary text, place names and tips. Remove personal details before publishing. Your recorded route stays private. Signed-in readers get exact saved pin locations only where you enabled sharing for directions.</p>
           {trip.pins.some(pin => pin.moderationState === 'hidden') && <p className="text-sm font-semibold text-secondary">Entries hidden after moderation review are excluded from this preview.</p>}
           <p className="text-sm">{trip.author} · Published diary</p>
           <div className="flex flex-wrap gap-2">

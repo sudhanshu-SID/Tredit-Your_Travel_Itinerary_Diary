@@ -1,3 +1,4 @@
+import { publicRead } from '../../utils/publicRead'
 import { cataloguePhoto } from '../../utils/destinationPhoto'
 import MediaImage from '../../components/common/MediaImage'
 import { useState,useEffect } from 'react'
@@ -5,14 +6,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { MapPin, ArrowRight } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
-export default function DestinationResults({ query = '' }) {
-  const { destinations,loadDiscoveryData,accountVerified }=useStore()
+export default function DestinationResults({ query = '', guest=false }) {
+  const { destinations,loadDiscoveryData:authenticatedRead,accountVerified }=useStore()
+  const loadDiscoveryData=guest?publicRead:authenticatedRead
   const [result,setResult]=useState(null)
   const navigate=useNavigate()
   const [country,setCountry]=useState('')
   const [region,setRegion]=useState('')
   const [expanded,setExpanded]=useState(false)
-  const online=accountVerified && navigator.onLine
+  const online=(guest||accountVerified) && navigator.onLine
   useEffect(()=>{
     if (!online) return
     const controller=new AbortController()

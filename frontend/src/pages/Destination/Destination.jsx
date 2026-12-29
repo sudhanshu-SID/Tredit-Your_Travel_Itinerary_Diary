@@ -1,4 +1,5 @@
 import { cataloguePhoto, destinationPhoto } from '../../utils/destinationPhoto'
+import { publicRead } from '../../utils/publicRead'
 import Highlights from './Highlights'
 import MediaImage from '../../components/common/MediaImage'
 import { useEffect,useState } from 'react'
@@ -8,11 +9,12 @@ import { useStore } from '../../store/useStore'
 import DiaryCollection from '../../components/common/DiaryCollection'
 import TipSearch from '../../components/common/TipSearch'
 
-export default function Destination() {
+export default function Destination({guestDiaries}) {
   const { slug } = useParams()
-  const { destinations, getPublishedTrips, loadDiscoveryData, accountVerified } = useStore()
+  const { destinations, getPublishedTrips, loadDiscoveryData:authenticatedRead, accountVerified } = useStore()
+  const loadDiscoveryData=guestDiaries?publicRead:authenticatedRead
   const [result,setResult]=useState(null)
-  const online=accountVerified && navigator.onLine
+  const online=(guestDiaries||accountVerified) && navigator.onLine
   useEffect(()=>{
     if(!online) return
     const controller=new AbortController()
@@ -25,7 +27,7 @@ export default function Destination() {
   const name=dest.name.toLowerCase()
   const matchingPin = pin => pin.moderationState !== 'hidden' && [pin.locationName,pin.title].some(value => value?.toLowerCase().includes(name))
   const matchingDestination = trip => trip.destination.toLowerCase().includes(name)
-  const trips = getPublishedTrips().filter(trip => matchingDestination(trip) || trip.pins.some(matchingPin))
+  const trips = guestDiaries?[]:getPublishedTrips().filter(trip => matchingDestination(trip) || trip.pins.some(matchingPin))
   const tipTrips = trips.map(trip => matchingDestination(trip) ? trip : { ...trip, pins:trip.pins.filter(matchingPin) })
   return <main className="journal-page page-shell space-y-6">
     <Link className="inline-flex min-h-6 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline" to="/explore?view=destinations">Back to destinations</Link>
@@ -41,7 +43,7 @@ export default function Destination() {
       <p className="text-xs text-on-surface-variant">Check current access, schedules and facilities with the local source before visiting.</p>
     </section>
     <h2 className="text-2xl font-extrabold">Traveller itineraries in {dest.name}</h2>
-    <DiaryCollection filters={{scope:"published",destination:dest.name}} trips={trips} empty="No community diaries yet. Plan your own visit using the action above."/>
-    <TipSearch trips={tipTrips} destination={dest.name} />
+    {guestDiaries?guestDiaries(dest.name):<><DiaryCollection filters={{scope:"published",destination:dest.name}} trips={trips} empty="No community diaries yet. Plan your own visit using the action above."/>
+    <TipSearch trips={tipTrips} destination={dest.name} /></>}
   </main>
 }
