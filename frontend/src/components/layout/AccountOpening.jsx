@@ -1,8 +1,19 @@
-﻿export function AccountOpening({onUseOffline}) {
-  return <main role="status" className="mx-auto max-w-lg space-y-4 p-8">
-    <p>Opening your diary...</p>
-    <div aria-hidden="true" className="h-44 animate-pulse rounded-lg bg-surface-container"/>
-    {onUseOffline&&<button className="action" onClick={onUseOffline}>Open saved diary offline</button>}
+﻿import { useEffect, useState } from 'react'
+
+export function AccountOpening({onUseOffline, message = 'Opening your diary…'}) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 6500)
+    return () => clearTimeout(timer)
+  }, [])
+  return <main className="tredit-opening">
+    <div role="status">
+      <strong>Tredit</strong>
+      <p>{message}</p>
+      {slow && <p>This is taking longer than usual. Check your connection and try again.</p>}
+    </div>
+    {onUseOffline && <button onClick={onUseOffline}>Open saved diary offline</button>}
+    {slow && <button onClick={() => window.location.reload()}>Reload Tredit</button>}
   </main>
 }
 

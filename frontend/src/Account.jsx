@@ -121,6 +121,8 @@ function Session({ children, onUseOffline }) {
   }
 
   if (locked) return <main className="p-10"><p role="status">Your local diary is locked. Connect to complete sign-out.</p><button className="action mt-3" onClick={() => window.location.reload()}>Retry</button></main>
+  if (!isLoaded && !rememberedAccount())
+    return <Guest login={<AccountOpening message="Connecting to sign in…"/>}/>
   if (isLoaded && !isSignedIn)
     return <Guest login={(
       <main className="mx-auto grid pb-32 min-h-[100dvh] w-full max-w-5xl items-center gap-8 px-5 py-8 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] md:gap-12 md:py-16">
@@ -179,7 +181,7 @@ function OfflineSession({ children, onReconnect }) {
     setAccount(null)
   }
   if (!account || error) return <main className="p-10"><h1>Your diary is locked</h1><p>{error || 'Connect to sign in and open your diary.'}</p></main>
-  if (!ready) return <main className="p-10" role="status">Opening your saved diary…</main>
+  if (!ready) return <AccountOpening message="Opening your saved diary…"/>
   return <DiaryShell actions={{ signOut, connect: onReconnect }}>{children}</DiaryShell>
 }
 

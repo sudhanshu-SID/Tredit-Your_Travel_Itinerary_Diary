@@ -26,6 +26,7 @@ function offlineShell() {
       handler(_options, bundle) {
         const assets = [...shellAssets, ...Object.keys(bundle).filter(name => name !== 'offline-worker.js').map(name => '/' + name)]
         const hash = createHash('sha256').update(source + JSON.stringify([assets,photos]))
+        hash.update(bundle['index.html'].source)
         for (const file of policies) hash.update(readFileSync(new URL('./public'+file, import.meta.url)))
         const version = hash.digest('hex').slice(0, 16)
         this.emitFile({ type: 'asset', fileName: 'offline-worker.js', source: worker({ version, assets }) })

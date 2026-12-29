@@ -18,7 +18,7 @@ function staticRequest(url) {
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName)
-    await cache.addAll(build.assets)
+    await cache.addAll(build.assets.map(path => new Request(path, { cache: 'reload' })))
     // A CDN outage must never prevent installation of the offline diary.
     await Promise.allSettled(build.featured.map(url =>
       cache.add(new Request(url, { signal: AbortSignal.timeout(8000) }))))
@@ -44,6 +44,12 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate' && (url.pathname === shell || !build.assets.includes(url.pathname))) {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName)
+      // Serve the installed HTML with its matching versioned bundles, even on a
+      // connection that looks online but never answers. Worker updates run separately.
+      if (build.version !== 'development') {
+        const cached = await cache.match(shell, { ignoreVary: true })
+        if (cached) return cached
+      }
       try {
         const response = await fetch(request)
         if (response.ok) {

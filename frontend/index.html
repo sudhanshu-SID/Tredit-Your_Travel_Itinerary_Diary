@@ -11,15 +11,31 @@
     <meta name="apple-mobile-web-app-title" content="Tredit" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tredit – Your Travel Itinerary Diary</title>
-    <!-- Preconnect for font performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" />
-    <!-- Google Fonts: Plus Jakarta Sans, Inter, Crimson Pro -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" />
+    <style>
+      body { margin: 0 }
+      .tredit-opening {
+        min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 20px; padding: 24px; text-align: center; color: #fff9eb;
+        background: #103b30; font: 16px/1.5 "DM Sans", sans-serif;
+      }
+      .tredit-opening strong { color: #ffe1ab; font: italic 52px/1.2 Fraunces, Georgia, serif }
+      .tredit-opening p { max-width: 32ch; margin: 12px auto 0 }
+      .tredit-opening :is(button,a) {
+        background: #fff9eb; color: #103b30; padding: 12px 22px; border-radius: 40px;
+        font-weight: 600; text-decoration: none; cursor: pointer;
+      }
+      .tredit-opening a { animation: show-retry 0s 8s backwards }
+      @keyframes show-retry { from { visibility: hidden } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="tredit-opening">
+        <div role="status"><strong>Tredit</strong><p>Opening Tredit&hellip;</p></div>
+        <a href="">Reload Tredit</a>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
