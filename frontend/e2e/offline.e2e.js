@@ -65,14 +65,22 @@ test('About is public and its chapters, manifest and icons work offline', async 
     return { display: manifest.display, icons }
   })
   expect(info).toEqual({display:'standalone',icons:[192,512,512]})
-  for (let i = 1; i < 6; i++) {
+  for (let i = 1; i < 7; i++) {
     await page.locator('.about footer button').click()
-    await expect(page.locator('.about footer div')).toHaveText('0' + (i + 1) + ' / 06')
+    await expect(page.locator('.about footer div')).toHaveText('0' + (i + 1) + ' / 07')
+    if(i===3)await expect(page.getByRole('link',{name:'Find companions'})).toHaveAttribute('href','/explore?view=companions')
     await expect(page.locator('.about-story section').nth(i)).toBeInViewport({ratio:0.9})
   }
   await expect(page.getByRole('link', {name:'Start my diary'})).toHaveAttribute('href','/trip')
   await page.getByRole('button', {name:'Back to top'}).click()
-  await expect(page.locator('.about footer div')).toHaveText('01 / 06')
+  await expect(page.locator('.about footer div')).toHaveText('01 / 07')
+  for (const [file,heading] of [['privacy','Privacy policy'],['terms','Terms and conditions'],['safety','Safety and reporting']]) {
+    await page.goto('/'+file+'.html')
+    await expect(page.locator('h1')).toHaveText(heading)
+    await expect(page.locator('a[href^="mailto:"]')).toBeVisible()
+  }
+  await page.goto('/about')
+  await expect(page.getByRole('heading',{name:'Meet Tredit'})).toBeVisible()
 })
 
 test('homepage mission explains Tredit on desktop and mobile', async ({ page, context }, testInfo) => {

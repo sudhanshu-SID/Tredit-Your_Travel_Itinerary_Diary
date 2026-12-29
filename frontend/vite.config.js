@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto'
 function offlineShell() {
   const photos = JSON.parse(readFileSync(new URL('./src/utils/destinationPhotos.json', import.meta.url)))
   const featured = ['goa','manali','rishikesh','ladakh','jaipur','kerala','kyoto','agra','paris']
-  const shellAssets = ['/', '/favicon.svg', '/terrain.svg', '/photo-credits.html',
+  const policies = ['/privacy.html','/terms.html','/safety.html','/policies.css']
+  const shellAssets = ['/', '/favicon.svg', '/terrain.svg', '/photo-credits.html', ...policies,
     '/manifest.json', '/travel/icon-180.png', '/travel/icon-192.png', '/travel/icon-512.png',
     '/travel/dm-sans.woff2', '/travel/fraunces.woff2']
   const source = readFileSync(new URL('./offline-worker.js', import.meta.url), 'utf8')
@@ -24,7 +25,9 @@ function offlineShell() {
       order: 'post',
       handler(_options, bundle) {
         const assets = [...shellAssets, ...Object.keys(bundle).filter(name => name !== 'offline-worker.js').map(name => '/' + name)]
-        const version = createHash('sha256').update(source + JSON.stringify([assets,photos])).digest('hex').slice(0, 16)
+        const hash = createHash('sha256').update(source + JSON.stringify([assets,photos]))
+        for (const file of policies) hash.update(readFileSync(new URL('./public'+file, import.meta.url)))
+        const version = hash.digest('hex').slice(0, 16)
         this.emitFile({ type: 'asset', fileName: 'offline-worker.js', source: worker({ version, assets }) })
       },
     },

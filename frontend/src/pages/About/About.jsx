@@ -16,6 +16,11 @@ const chapters = [
     text: 'Write down the name of the boatman, the sound of the rain, the way back to the jetty. Your diary starts private and works offline.',
   },
   {
+    label: 'Travel companions',
+    title: <>Go your own way. <em>Find company along it.</em></>,
+    text: 'Maybe you only want company for a sunrise walk. Choose a trip, meet travellers with overlapping plans and invite someone along. You decide who to chat with and when to part ways.',
+  },
+  {
     label: 'Our community',
     title: <>Pass a little of that <em>kindness on.</em></>,
     text: 'Share the ferry fare, a step-free route or a refill point. A detail from your diary could make someone’s first trip a little easier.',
@@ -127,6 +132,7 @@ export default function About() {
                   <span>{label}</span>
                   <h2>{title}</h2>
                   <p>{text}</p>
+                  {label === 'Travel companions' && <a className="about-join" href="/explore?view=companions">Find companions <ArrowUpRight size={18}/></a>}
                   {index === chapters.length - 1 && <a className="about-join" href="/trip">Start my diary <ArrowUpRight size={18}/></a>}
                 </>
               )}

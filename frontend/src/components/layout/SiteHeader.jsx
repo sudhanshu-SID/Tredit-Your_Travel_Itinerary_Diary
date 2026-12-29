@@ -34,6 +34,7 @@ export default function SiteHeader(){
           <div className="absolute -right-12 top-12 w-64 max-w-[90vw] max-h-[calc(100dvh-5rem)] overflow-y-auto space-y-1 text-on-surface rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-3 shadow-xl">
             {[[Bookmark,'Bookmarked diaries','/profile?tab=saved'],[MapPin,'Saved places','/profile?tab=saved-places'],[MapPinned,'Community map','/explore/map']].map(([Icon,label,to])=><Link key={to} to={to} onClick={()=>{menu.current.open=false}} className="flex items-center gap-3 rounded-lg p-3 text-sm font-semibold hover:bg-surface-container-low">{createElement(Icon,{size:17})}{label}</Link>)}
             <a className="block p-3 text-sm font-semibold hover:underline" href="/about">About us</a>
+            <a className="block p-3 text-sm font-semibold hover:underline" href="/safety.html">Safety &amp; complaints</a>
             <a className="block p-3 text-sm font-semibold hover:underline" href="/photo-credits.html">Photo credits</a>
             <a className="block p-3 text-sm font-semibold hover:underline" href="/Tredit-preview.apk" download>Download Android APK</a>
             <button role="switch" aria-checked={dark} onClick={toggle} className="flex w-full items-center gap-3 border-t border-outline-variant/30 p-3 text-sm font-semibold"><Moon size={17}/>Dark appearance<span className={'ml-auto flex h-6 w-10 rounded-full p-1 '+(dark?'justify-end bg-primary':'bg-outline')}><span className="h-4 w-4 rounded-full bg-[#fff]"/></span></button>

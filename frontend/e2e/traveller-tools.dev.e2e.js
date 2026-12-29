@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+test.use({hasTouch:true,isMobile:true})
 
 test('home, menu, catalogue and quick diary drafts',async({page,context},testInfo)=>{
   test.setTimeout(50000)
@@ -45,6 +46,19 @@ test('home, menu, catalogue and quick diary drafts',async({page,context},testInf
   await page.goto(url+'/trip')
   const shortcuts=page.getByRole('group',{name:'New entry by type'})
   const sheet=page.getByRole('dialog',{name:'Add a pin'})
+  const viewport=page.viewportSize()
+  for(const width of [390,320]){
+    await page.setViewportSize({width,height:720})
+    await page.getByText('New entry',{exact:true}).tap()
+    await expect(sheet.getByLabel('Pin title')).toBeInViewport()
+    await sheet.getByLabel('Pin title').fill('Morning walk')
+    await page.setViewportSize({width,height:300})
+    await expect(sheet.getByLabel('Pin title')).toBeInViewport({ratio:0.9})
+    await page.setViewportSize({width,height:720})
+    await sheet.getByRole('button',{name:'Close',exact:true}).tap()
+    await expect(sheet).toHaveCount(0)
+  }
+  await page.setViewportSize(viewport)
   for (const [shortcut,type,draft] of [
     ['Food & drink','food','Breakfast'],
     ['Stay','stay','Guest house'],

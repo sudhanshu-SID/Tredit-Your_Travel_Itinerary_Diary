@@ -1,5 +1,6 @@
 import { useConfirm } from './components/common/confirmContext'
 import { ClerkProvider, SignIn, useAuth, useClerk, useUser, useReverification } from '@clerk/react'
+import PolicyLinks from './components/common/PolicyLinks'
 import { useEffect, useState } from 'react'
 import { Compass, CalendarDays, Camera, HandHeart } from 'lucide-react'
 import { useStore } from './store/useStore'
@@ -139,6 +140,8 @@ function Session({ children, onUseOffline }) {
             <li className="flex items-center gap-3"><HandHeart size={19} className="shrink-0 text-primary" aria-hidden="true" /> Share useful tips when you are ready.</li>
           </ul>
           <a href="/about" className="inline-flex min-h-11 items-center text-primary font-semibold underline underline-offset-4">About us</a>
+          <p className="text-sm">Tredit’s pilot is for adults aged 18 and over. Review the terms and privacy policy before signing up.</p>
+          <PolicyLinks/>
         </section>
         <div className="mx-auto flex w-full min-w-0 justify-center overflow-x-auto">
           <SignIn routing="hash" oauthFlow="popup" withSignUp />

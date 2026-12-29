@@ -8,6 +8,7 @@ import gsap from 'gsap'
 import { Link, useNavigate } from 'react-router-dom'
 import './home.css'
 import HomeMission from './HomeMission'
+import PolicyLinks from '../../components/common/PolicyLinks'
 import { CompanionLink } from '../Explore/Companions'
 
 const postcards = [
@@ -193,6 +194,7 @@ export default function HomePage() {
         </section>
       </main>
       <footer className="home-footer">
+        <PolicyLinks/>
         <a href="/about">About us <ArrowUpRight className="inline" size={16}/></a>
         <p>made with love <Heart size={15} fill="currentColor" aria-hidden="true"/> <span>~A fellow traveller SID</span></p>
       </footer>

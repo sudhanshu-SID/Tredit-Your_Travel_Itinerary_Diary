@@ -278,6 +278,23 @@
   .app-nav { padding-bottom: max(12px,env(safe-area-inset-bottom)); padding-inline:4px; }
   .app-content { padding-bottom:env(safe-area-inset-bottom); }
 }
+/* Keep one scroll container when the keyboard leaves little space for the form. */
+@media(max-width:639px), (max-height:540px) {
+  .app-modal-sheet[open] {
+    inset:var(--sheet-top,0px) 0 auto;
+    margin:0 auto;
+    height:var(--sheet-height,100dvh);
+    max-height:none;
+    max-width:100%;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    border-radius:0;
+    padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+  .app-modal-sheet > .app-modal-content { display:block; }
+  .app-modal-sheet .sheet-body { overflow:visible; }
+  .app-modal-sheet :is(input,textarea,select) { font-size:16px; }
+}
 
 .skip-link { position:fixed; left:1rem; top:.5rem; transform:translateY(-160%); z-index:1400; background:#184434; color:white; padding:.75rem 1rem; border-radius:.5rem; }
 .skip-link:focus { transform:translateY(0); }

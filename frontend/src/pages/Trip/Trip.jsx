@@ -102,7 +102,7 @@ export default function Trip() {
             setViewMode('timeline')
           }}><Search size={15}/>Search</button>
           <button aria-label="Map and timeline" aria-pressed={viewMode !== 'timeline'} onClick={() => setViewMode('split')}><MapIcon size={16}/>Map</button>
-          <button aria-label="Add a pin" className="journal-new" onClick={() => setEntryType('new')}><Plus size={17}/>New entry</button>
+          <button type="button" aria-label="Add a pin" aria-haspopup="dialog" className="journal-new" onClick={() => setEntryType('new')}><Plus size={17}/>New entry</button>
         </div>
       </header>
       <section className="journal-intro">
