@@ -192,6 +192,8 @@ export const useStore = create((set, get) => {
   async function loadDiary(id) {
     const owner=get().user, version=generation
     if(!owner||!verified||offline())return null
+    const local=get().trips.find(trip=>trip.id===id && trip.createdByUserId===owner.id)
+    if(local?.revision===null)return local
     if(!paging){await refresh(owner,version);return get().trips.find(trip=>trip.id===id)||null}
     try {
       const record=await request('/trips/'+encodeURIComponent(id)+'/detail','GET',undefined,controller.signal,owner.id)
@@ -957,7 +959,8 @@ export const useStore = create((set, get) => {
       const trip = get().trips.find(item => item.id === tripId && item.createdByUserId === owner?.id)
       if (!trip) return { samples: [], cached: true }
       const cached = normalizeRouteSamples(trip.routeSamples, trip.route)
-      if (!verified || offline()) return { samples: cached, cached: true }
+      // A local trip has no server route until its create operation is acknowledged.
+      if (!verified || offline() || trip.revision === null) return { samples: cached, cached: true }
       try {
         let samples=[], revision, cursor=null
         if(paging){
