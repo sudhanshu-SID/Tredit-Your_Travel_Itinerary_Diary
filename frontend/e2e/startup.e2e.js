@@ -24,6 +24,19 @@ test('mobile startup reopens installed app without waiting for a stalled documen
   await expect(second.locator('main.explore-page')).toBeVisible()
 })
 
+test('mobile startup refresh checks for new HTML and keeps a working offline fallback',async ({page,context})=>{
+  await page.goto('/')
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller))
+  const url=page.url()
+  await context.route(url,route=>route.fulfill({contentType:'text/html',body:'<h1>New release</h1>'}))
+  await page.reload()
+  await expect(page.getByRole('heading',{name:'New release'})).toBeVisible()
+  await context.unroute(url)
+  await context.route(url,()=>new Promise(()=>{}))
+  await page.reload({waitUntil:'domcontentloaded',timeout:5000})
+  await expect(page.getByPlaceholder('Where to next?')).toBeVisible()
+})
+
 test('mobile startup respects pending sign-out with a remembered account',async ({page})=>{
   await page.addInitScript(()=>{
     localStorage.setItem('tredit-offline-account','offline-traveller')

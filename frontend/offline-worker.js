@@ -48,7 +48,18 @@ self.addEventListener('fetch', event => {
       // connection that looks online but never answers. Worker updates run separately.
       if (build.version !== 'development') {
         const cached = await cache.match(shell, { ignoreVary: true })
-        if (cached) return cached
+        if (cached) {
+          // A deliberate browser refresh should reach the host so it can route
+          // this session to the latest deployment. Don't overwrite the offline
+          // HTML until that version's worker has installed all matching assets.
+          if (request.cache === 'reload' || request.cache === 'no-cache') {
+            try {
+              const fresh = await fetch(request, { signal: AbortSignal.timeout(1800) })
+              if (fresh.ok && fresh.headers.get('content-type')?.includes('text/html')) return fresh
+            } catch { /* The installed version still works offline. */ }
+          }
+          return cached
+        }
       }
       try {
         const response = await fetch(request)
